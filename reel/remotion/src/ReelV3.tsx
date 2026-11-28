@@ -475,6 +475,7 @@ const F_Llamado: React.FC<{ off: number }> = ({ off }) => {
             scale: String(ease(f, sub + 2, sub + 8, 2.4, 1)), opacity: ease(f, sub + 2, sub + 5, 0, 1) }}>Substack</div>
           <div style={{ marginTop: 40, opacity: ease(f, sub + 30, sub + 40, 0, 1) }}><Marca tam={90} color={PAPEL} acento={VERDE} giro={f * 5} /></div>
           <div style={{ marginTop: 22, fontFamily: mono, fontWeight: 600, fontSize: 34, color: C.banda, background: PAPEL, padding: "8px 20px", borderRadius: 6, opacity: ease(f, sub + 40, sub + 50, 0, 1) }}>link en la bio</div>
+          <div style={{ marginTop: 22, fontFamily: sans, fontWeight: 700, fontSize: 28, color: "rgba(238,234,223,.85)", background: "rgba(5,12,10,.88)", padding: "8px 18px", borderRadius: 8, opacity: ease(f, sub + 55, sub + 65, 0, 1) }}>Hecho con asistencia de Claude Code</div>
         </AbsoluteFill>
       )}
     </Escenario>
