@@ -2,10 +2,10 @@ import React from "react";
 import { AbsoluteFill, Sequence, staticFile, useVideoConfig } from "remotion";
 import { Audio } from "@remotion/media";
 import tiempos from "./tiempos.json";
-import { E1Pregunta, E2Respuesta, E3Portal, E4Viaje, E5AsiaSur, E6Titulares, E7Portal, E8Herramientas, E9Cierre } from "./escenas";
+import { L1Audiencia, L2Problema, L3Sesgo, L4Revelacion, L5QueEs, L6Mapa, L7Compara, L8Briefing, L9Invisible, L10Llamado } from "./escenasLanzamiento";
 import { Cabecera, Progreso, Subtitulos } from "./ui";
 
-const ESCENAS = [E1Pregunta, E2Respuesta, E3Portal, E4Viaje, E5AsiaSur, E6Titulares, E7Portal, E8Herramientas, E9Cierre];
+const ESCENAS = [L1Audiencia, L2Problema, L3Sesgo, L4Revelacion, L5QueEs, L6Mapa, L7Compara, L8Briefing, L9Invisible, L10Llamado];
 const ADELANTO = 0.25; // la escena aparece un poco antes que la voz (detrás de la cortina)
 
 export const Reel: React.FC = () => {

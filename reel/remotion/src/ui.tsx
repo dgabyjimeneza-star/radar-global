@@ -15,14 +15,14 @@ export const rebote = (frame: number, desde: number, dur = 22) =>
   interpolate(frame, [desde, desde + dur], [0, 1], { ...clamp, easing: Easing.bezier(0.34, 1.56, 0.64, 1) });
 
 // fondo de cada escena (para colorear subtítulos y la barra superior)
-export const FONDOS: Fondo[] = ["banda", "banda", "banda", "banda", "banda", "banda", "banda", "banda", "banda"];
+export const FONDOS: Fondo[] = Array(12).fill("banda");
 export const fondoEn = (t: number): Fondo => {
   let f: Fondo = FONDOS[0];
   tiempos.escenas.forEach((e, i) => { if (t >= e.ini - 0.25) f = FONDOS[i]; });
   return f;
 };
 
-const CLAVES = /\d|siete|media|veintiocho|quinientas|ochenta|terrorismo|humillada|radar|global|cuatro|tres|cien|doscientos|millones|diez/i;
+const CLAVES = /\d|siete|media|radar|global|diez|cuarenta|seis|cinco|sudán|áfrica|europa|gratis|ninguna/i;
 
 export const Subtitulos: React.FC = () => {
   const frame = useCurrentFrame();

@@ -25,13 +25,13 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 PUB = os.path.join(AQUI, "remotion", "public")
 SRC = os.path.join(AQUI, "remotion", "src")
 SR = 44100
-TEMPO = 1.12
+TEMPO = 1.0
 INICIO = 0.5
-PAUSA = 0.32
-PAUSA_LARGA = {2: 0.55, 8: 0.45}   # después del segmento n
-COLA = 2.6
+PAUSA = 0.5
+PAUSA_LARGA = {2: 0.6, 3: 1.0, 4: 1.5, 5: 0.7, 9: 0.7}   # después del segmento n (silencio antes de la revelación)
+COLA = 3.4
 # desplazamiento (s) desde el inicio de cada escena para los efectos de sonido
-TOQUES = {7: [1.45], 8: [2.1, 4.5, 5.5]}   # clics del cursor en el portal
+TOQUES = {6: [1.4], 8: [0.7, 1.75]}   # clics del cursor en el portal
 DINGS: dict = {}
 
 
@@ -65,8 +65,8 @@ def bloques(texto: str, ini: float, fin: float) -> list[dict]:
 
 
 def main():
-    carpeta = sys.argv[1] if len(sys.argv) > 1 else os.path.join(AQUI, "voz", "segmentos")
-    seg_json = sys.argv[2] if len(sys.argv) > 2 else os.path.join(AQUI, "voz", "segmentos.json")
+    carpeta = sys.argv[1] if len(sys.argv) > 1 else os.path.join(AQUI, "voz", "lanzamiento")
+    seg_json = sys.argv[2] if len(sys.argv) > 2 else os.path.join(AQUI, "voz", "lanzamiento", "segmentos.json")
     textos = json.load(open(seg_json))
     tmp = os.path.join(AQUI, ".tmp"); os.makedirs(tmp, exist_ok=True)
     trozos, escenas, subt = [], [], []
@@ -90,10 +90,12 @@ def main():
     voz /= np.max(np.abs(voz)) + 1e-9
     wavfile.write(os.path.join(tmp, "voz.wav"), SR, (voz * 0.95 * 32767).astype(np.int16))
 
-    s2 = escenas[1]
-    revelacion = round(s2["ini"] + 0.55 * (s2["fin"] - s2["ini"]), 3)
+    # lanzamiento: el golpe grande cae cuando aparece la marca (segmento 4)
+    revelacion = round(escenas[3]["ini"], 3)
+    s3 = escenas[2]
+    golpes = [escenas[1]["ini"], round(s3["ini"] + 0.72 * (s3["fin"] - s3["ini"]), 3)] + [e["ini"] for e in escenas[4:9]]
     cfg = {"duracion": round(total, 3), "revelacion": revelacion,
-           "golpes": [e["ini"] for e in escenas[2:8]], "cierre": round(escenas[-1]["fin"] + 0.15, 3),
+           "golpes": golpes, "cierre": round(escenas[-1]["fin"] + 0.15, 3),
            "toques": [round(escenas[n - 1]["ini"] + o, 3) for n, os_ in TOQUES.items() for o in os_],
            "dings": [round(escenas[n - 1]["ini"] + o, 3) for n, os_ in DINGS.items() for o in os_]}
     json.dump(cfg, open(os.path.join(tmp, "musica.json"), "w"), indent=1)

@@ -1,46 +1,44 @@
-# Reel Radar Global · guion de locución (60 s, vertical)
+# Reel Radar Global · guion de lanzamiento (60 s, vertical)
 
 Escrito con la skill *Voz Humana Anti-IA*. Voz: femenina latinoamericana (XTTS-v2, uso no comercial).
-Tono: directo, cercano, con postura. Interactivo: le habla al espectador y le hace adivinar.
+Estructura de lanzamiento: **a quién va → el problema → por qué importa → revelación → qué hace → llamado a la acción.**
 
 ## 1. Texto final
 
-| # | Escena (pantalla) | Locución |
-|---|---|---|
-| 1 | Pregunta sobre un globo que gira | Adivina: por cada noticia sobre África, ¿cuántas hubo sobre Europa? |
-| 2 | Barras de "2", "3" que se descartan, golpe "7,5×" | ¿Dos? ¿Tres? Más. Siete y media. |
-| 3 | Contador de notas y logos/siglas de 10 periódicos | Lo sabemos porque leímos diez mil noticias de diez periódicos. Durante ocho semanas. |
-| 4 | Dos círculos: población vs. notas (Nigeria / Israel) | Nigeria tiene doscientos treinta millones de habitantes. Salió en veintiocho notas. Israel tiene diez millones. Salió en quinientas ochenta y siete. |
-| 5 | Retícula de 100 personas vs. 100 notas | Asia del Sur. Ahí vive una de cada cuatro personas del planeta. Le tocaron tres de cada cien noticias. |
-| 6 | Titulares reales que chocan, palabras resaltadas | Y cuando algo sí sale, no se cuenta igual. Misma noticia, Costa Rica y una relatora de la ONU: un diario titula «terrorismo». Otro, «humillada». |
-| 7 | El portal en escritorio y celular, la cámara orbita | Por eso armamos Radar Global. Tocas un país y ves quién habla de él, y cómo lo cuenta. |
-| 8 | El portal en 3D: buscar, briefing, idioma, modo oscuro | ¿Cinco minutos antes de clase? Buscas un tema, abres el briefing, y ves también lo que nadie está mirando. |
-| 9 | El globo se enciende, cierre con la marca | No es para leer más noticias. Es para ver las que faltan. Esto es Radar Global, y el link está en la bio. |
+| # | Bloque | Pantalla | Locución |
+|---|---|---|---|
+| 1 | A quién va | "Estudios Globales" / "Ciencia Política" como etiquetas que caen | Si estudias Estudios Globales o Ciencia Política, esto te va a sonar. |
+| 2 | El problema | Reloj 7:50, mensaje del profe, pestañas que se amontonan | Faltan diez minutos para clase. El profe va a preguntar qué pasó en Sudán. Y tú tienes cuarenta pestañas abiertas… y ninguna respuesta. |
+| 3 | Por qué importa | Globo de puntos: África apagada, Europa encendida, "7,5×" | Y no es solo falta de tiempo. La prensa mira poco y mira mal: por cada noticia sobre África, hay siete y media sobre Europa. |
+| 4 | Revelación | Barrido de radar, aparece la marca | Por eso hicimos Radar Global. |
+| 5 | Qué es | El portal en 3D, cifras clave | Lee diez periódicos de seis regiones, cada seis horas, y te lo ordena por tema y por país. |
+| 6 | Función 1 | 01 · El mapa (clic en Nigeria) | Tocas un país en el mapa, y ves qué se está diciendo de él. |
+| 7 | Función 2 | 02 · Compara titulares | Abres una historia, y comparas cómo la tituló cada medio. |
+| 8 | Función 3 | 03 · Briefing para clase | ¿Tienes cinco minutos? Te arma el briefing para clase. |
+| 9 | Función 4 | 04 · Lo que no vemos | Y te muestra lo que casi nadie está cubriendo. |
+| 10 | Llamado | Escritorio + celular, marca, enlace | Radar Global. Gratis, sin registrarte. El link está en la bio. |
 
-Cifras (de `analisis_radar.ipynb`, corpus comparable de 9.806 notas de 5 medios): 7,5 notas sobre Europa por cada una sobre África subsahariana; Nigeria 28 notas (233 M hab.), Israel 587 (10 M); Asia del Sur 25,5% de la población y 3,3% de las notas. "Diez mil noticias" = 10.069 notas en total.
+Cifra (de `analisis_radar.ipynb`): 7,5 notas sobre Europa por cada una sobre África subsahariana, en 9.806 notas de 5 medios (3 oct – 27 nov 2026).
 
-## 2. Qué se cambió y por qué
+## 2. Qué se cambió y por qué (frente a la versión anterior)
 
-1. **Abre con una pregunta al espectador**, no con "En un mundo hiperconectado…". Obliga a pensar un número antes de ver el dato.
-2. **Ritmo en zigzag:** frases de 1 a 3 palabras ("Más.", "Y cómo.") pegadas a frases largas, para que no suene a lectura plana.
-3. **Cero adjetivos inflados** ("crucial", "fascinante", "revolucionario"): los números hacen el trabajo.
-4. **Sin la tríada simétrica de siempre.** La enumeración ("buscas un tema, abres el briefing…") se rompe con un giro: "…y ves también lo que nadie está mirando".
-5. **Postura explícita** en el cierre: "No es para leer más noticias. Es para ver las que faltan."
-6. **Lenguaje de conversación:** "armamos", "le tocaron", "y sí, es un juego", "el link está en la bio".
-7. **Cifras escritas como se dicen** ("siete y media", "quinientas ochenta y siete"), para que la voz no las lea como dígitos.
-8. **Se omite lo obvio:** no explicamos qué es un sesgo mediático; lo mostramos con Nigeria e Israel.
+1. **Abre nombrando al público** ("Si estudias…"): el que se reconoce se queda; el resto no era el público.
+2. **El problema es una escena, no una estadística:** el profe, el reloj, las cuarenta pestañas. Es la situación real del usuario.
+3. **El dato llega después, como agravante** ("y no es solo falta de tiempo"), no como apertura.
+4. **La revelación es una frase corta y sola** ("Por eso hicimos Radar Global."), con un silencio antes, como en un lanzamiento.
+5. **Funciones como verbos del usuario** ("tocas", "abres", "comparas"), no como lista de características.
+6. **Cierre sin adjetivos**: "Gratis, sin registrarte". Lo que el estudiante necesita saber para hacer clic.
+7. **Se quitó todo lo de juego y puntos**, que no le habla al problema.
 
 ## 3. Ajustes de voz para la próxima vez
 
-1. Pasarle a Claude 2 o 3 audios o textos de cómo habla el semillero (por ejemplo, un post de Instagram que haya funcionado) para calcar muletillas reales.
-2. Decidir si se tutea ("tocas") o se usa "ustedes" (para un canal del curso) y mantenerlo en todo el material.
-3. Marcar en el guion dónde debe ir una pausa larga (…) y qué palabra se enfatiza: la voz sintética obedece a la puntuación.
+1. Si el semillero tiene un "cómo hablamos" (tuteo, muletillas, humor), pásalo y se calca.
+2. Probar un gancho con una pregunta del profe real ("¿Alguien leyó lo de Sudán?") grabada por una persona.
+3. Para Instagram, versión de 30 s: bloques 1, 2, 4, 6 y 10.
 
 ## 4. Versión alternativa (20% más opinión)
 
-> Adivina: por cada noticia sobre África, ¿cuántas sobre Europa? ¿Dos? Siete y media.
-> Leímos diez mil noticias. Nigeria, doscientos treinta millones de personas: veintiocho notas. Israel, diez millones: quinientas ochenta y siete. Asia del Sur, uno de cada cuatro humanos: tres de cada cien noticias.
-> Esto no es "la actualidad". Es lo que diez redacciones decidieron mirar.
-> Y cuando miran, no cuentan lo mismo: para un diario fue «terrorismo»; para otro, «humillada».
-> Radar Global te muestra el mapa completo. Y te reta a llenarlo.
-> Lo que no sale en las noticias también es noticia. Link en la bio.
+> ¿Estudias Estudios Globales o Ciencia Política? Entonces conoces esto: diez minutos antes de clase, cuarenta pestañas, cero idea de qué pasó en Sudán.
+> Y el problema no eres tú. La prensa internacional casi no mira medio mundo: por cada noticia sobre África, siete y media sobre Europa.
+> Hicimos Radar Global para eso. Diez periódicos, seis regiones, todo ordenado por tema y país. Tocas un país, comparas titulares, te llevas el briefing.
+> Gratis. Sin registro. Link en la bio.

@@ -181,29 +181,23 @@ Sobre el tamaño del repositorio: cada corrida reescribe `historias.parquet` y `
 
 ## Material para el reel y el Substack
 
-### Reel (60 s, vertical 1080×1920): `reel/reel_radar_global.mp4`
+### Reel de lanzamiento (58 s, vertical 1080×1920): `reel/reel_radar_global.mp4`
 
-Motion graphics hechos con código en [Remotion](https://www.remotion.dev/) (`reel/remotion/`). Hay dos protagonistas:
-- **un globo de puntos que gira:** la cámara viaja de África a Europa, de Nigeria a Israel y a Asia del Sur, y los puntos se encienden con los datos;
-- **el portal real en ventanas 3D** (navegador y celular): la cámara orbita mientras se ve la web en uso (mapa, "Lo que no vemos", país, búsqueda, modo oscuro e inglés).
-
-Son 9 escenas sincronizadas con la voz:
-1. pregunta sobre el globo;
-2. "7,5×";
-3. aparece el portal con 10.069 notas;
-4. viaje Nigeria → Israel;
-5. Asia del Sur;
-6. "terrorismo" / "humillada" sobre el portal;
-7. escritorio y celular;
-8. herramientas para clase;
-9. cierre con el globo encendido.
+Video tipo lanzamiento, hecho con código en [Remotion](https://www.remotion.dev/) (`reel/remotion/src/escenasLanzamiento.tsx`). Sigue esta estructura:
+1. **A quién va:** "Si estudias Estudios Globales o Ciencia Política…".
+2. **El problema:** un reloj que corre hacia las 8:00, el mensaje del profe ("¿qué pasó en Sudán?") y 40 pestañas que se amontonan sin respuesta.
+3. **Por qué importa:** un globo de puntos que gira hacia Europa y África, y la cifra "7,5×".
+4. **Revelación:** barrido de radar y aparece la marca. Es el golpe musical más fuerte.
+5. **Qué es:** el portal real en una ventana 3D (10 periódicos · 6 regiones · cada 6 horas).
+6. **Funciones 01–04:** el mapa, comparar titulares, el briefing para clase y lo que no vemos, cada una con el portal en uso y la cámara orbitando.
+7. **Llamado:** escritorio y celular, "Gratis · Sin registro", el enlace.
 
 | Pieza | Cómo se hizo |
 |---|---|
-| **Guion** | `reel/guion.md`, escrito con la skill *Voz Humana Anti-IA* (ritmo en zigzag, preguntas al espectador, sin muletillas de IA). Incluye una versión alternativa más opinada. |
-| **Voz** | XTTS-v2 (Coqui), voz femenina "Claribel Dervla" en español. **Licencia CPML: solo uso no comercial.** Cada frase se generó varias veces y se escogió la toma que Whisper transcribe igual al guion (`reel/voz/retomas.py`, `verificar_whisper.py`). |
+| **Guion** | `reel/guion.md`: guion de lanzamiento escrito con la skill *Voz Humana Anti-IA*, que le habla al estudiante y parte de su problema. Incluye una versión alternativa más opinada y una idea de corte de 30 s. |
+| **Voz** | XTTS-v2 (Coqui), voz femenina "Claribel Dervla" en español. **Licencia CPML: solo uso no comercial.** Cada frase se generó hasta 3 veces y se escogió la toma que Whisper transcribe igual al guion (`reel/voz/generar_lanzamiento.py`). Las 10 frases finales están en `reel/voz/lanzamiento/`. |
 | **Música** | Original, sintetizada por código (`reel/musica.py`): electrónica sobria a 116 BPM en La menor, tic-tac de cuenta regresiva, golpes en cada cambio de escena y efectos de clic. Sin muestras ni derechos de terceros. |
-| **Mezcla** | `reel/ensamblar.py`: recorta silencios, acelera la voz ×1,12 sin cambiar el tono, calcula subtítulos y tiempos, y baja la música cuando habla la voz (compresión lateral). Resultado: −11,5 LUFS. |
+| **Mezcla** | `reel/ensamblar.py`: recorta silencios, pone pausas (un silencio antes de la revelación), calcula subtítulos y tiempos, y baja la música cuando habla la voz (compresión lateral). Resultado: −11,5 LUFS. |
 | **Portal** | `reel/remotion/public/esc_*.mp4` (escritorio) y `web_pais.mp4` (celular): grabaciones reales de la web con Playwright. `reel/remotion/scripts/puntos.mjs` precalcula el mapa de puntos del globo. |
 
 Para regenerarlo:
@@ -216,7 +210,7 @@ python reel/ensamblar.py
 cd reel/remotion && npm install && npx remotion render RadarGlobalReel ../reel_radar_global.mp4
 ```
 
-Para cambiar la voz por una grabación propia (lo más humano): graba las 9 frases de `reel/guion.md` como `reel/voz/segmentos/s1.wav … s9.wav` y vuelve a correr los dos comandos.
+Para cambiar la voz por una grabación propia (lo más humano): graba las 10 frases de `reel/guion.md` como `reel/voz/lanzamiento/s1.wav … s10.wav` y vuelve a correr los dos comandos.
 
 ### Figuras: `figuras/`
 
