@@ -38,7 +38,7 @@ Primero, los países. Un modelo de lenguaje para español y otro para inglés (s
 
 Segundo, el tema. Cada titular se convierte en una lista de números (un "embedding") con un modelo abierto llamado Qwen3-Embedding, y se compara con la descripción de diez problemas globales. Si ninguno se parece lo suficiente, la nota queda sin tema. Tuve que agregar una categoría comodín para sucesos, deportes y farándula, porque sin ella el modelo metía cualquier accidente en "migración".
 
-Tercero, las historias. Las notas que dicen lo mismo, en cualquier idioma, se agrupan si sus embeddings se parecen y salieron con pocos días de diferencia. De 6.953 historias, 975 las contaron dos o más medios.
+Tercero, las historias. Las notas que dicen lo mismo, en cualquier idioma, se agrupan si sus embeddings se parecen y salieron con pocos días de diferencia. En el corte que analicé (10.069 notas) salieron 6.953 historias, y 975 las contaron dos o más medios. Con el histórico desde agosto, el radar ya va en casi 14.000.
 
 Cuarto, el resumen. No lo escribe una IA generativa: el programa elige las frases más representativas de los resúmenes que publicaron los medios. Es menos elegante, pero no inventa nada.
 
@@ -67,6 +67,8 @@ Sobre la validación tengo que ser honesta: las etiquetas de las 200 notas las h
 ## Por qué me importa
 
 Estudio Estudios Globales y lo que leo de la prensa termina siendo mi idea del mundo. Después de hacer esto, cada vez que abro un periódico me pregunto qué países no están ahí. No tengo una respuesta sobre qué debería cubrir la prensa, y probablemente no sea "lo mismo para todos según su población". Pero ahora sé que el mapa que me llega está torcido, y sé más o menos hacia dónde.
+
+Y si lees en inglés o en español, da igual: cada titular se traduce solo al idioma que elijas, con el original al lado.
 
 Si quieres probarlo: elige un tema en "Aprende jugando" y responde diez preguntas hechas con las noticias reales del radar. Después de cada respuesta te cuenta la historia detrás. O toca un país en el mapa y mira qué se dijo de él esta semana.
 
