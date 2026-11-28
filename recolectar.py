@@ -18,14 +18,14 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 
 from radar import db, recolectores as rc
-from radar.fuentes import FUENTES, GDELT_DOMINIOS
+from radar.fuentes import FUENTES, GDELT_DOMINIOS, esta_activa
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("recolectar")
 
 
 def fuentes_activas(solo: str | None) -> list[str]:
-    claves = list(FUENTES) if not solo else [s.strip() for s in solo.split(",")]
+    claves = [k for k in FUENTES if esta_activa(k)] if not solo else [s.strip() for s in solo.split(",")]
     return [k for k in claves if k in FUENTES]
 
 

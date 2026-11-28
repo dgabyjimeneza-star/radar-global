@@ -215,7 +215,7 @@ def componer(cfg: dict) -> np.ndarray:
     compas = 4 * BEAT
 
     tension = cfg.get("tension", rev)
-    hueco = 0.55  # silencio seco antes de la revelación
+    hueco = cfg.get("hueco", 0.55)  # silencio seco antes de la revelación
     # intro (escena 1): tic-tac de cuenta regresiva + colchón
     k = 0.0
     while k < tension - 0.05:
@@ -269,6 +269,9 @@ def componer(cfg: dict) -> np.ndarray:
         poner(imp, boom(), g, 0.85)
         poner(efx, golpe(False), g, 0.5)
         poner(efx, platillo(True) * 1.4, g, 0.55, -0.3)
+    for g in cfg.get("golpes_suaves", []):
+        poner(efx, golpe(False), g, 0.45)
+        poner(efx, toque(), g, 0.7, 0.2)
     for c in cfg.get("cortes", []):
         if abs(c - (rev - 0.25)) < 0.05:
             continue  # antes de la revelación va el silencio, no el whoosh

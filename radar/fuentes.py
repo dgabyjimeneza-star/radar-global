@@ -15,6 +15,9 @@ Campos:
   saber URL + fecha; el título se reconstruye del "slug" de la URL.
 - patron_url: expresión regular; solo se guardan URLs de secciones
   internacionales.
+- alta: fecha (AAAA-MM-DD) desde la que la fuente entra al radar. Sumamos
+  2 periódicos por semana: el recolector solo lee las fuentes cuya fecha de
+  alta ya pasó, así que basta con dejar la cola escrita aquí.
 - activo_local: False si el robots.txt bloquea a agentes como "Claude-Code"
   (ver README). El recolector de GitHub Actions usa RADAR_AGENTES_EXTRA="" y
   sí puede leerlas si el equipo lo decide.
@@ -80,6 +83,60 @@ FUENTES = {
         rss=["https://www.theguardian.com/world/rss"],
         api="guardian",  # API solo si existe GUARDIAN_API_KEY (la clave "test" ya no funciona)
     ),
+
+    # ---------------------------------------------------------------- cola semanal (2 por semana)
+    "euronews_es": dict(
+        medio="Euronews", pais_medio="FRA", region_medio="Europa", idioma="es", alta="2026-11-28",
+        rss=["https://es.euronews.com/rss?level=theme&name=news"],
+    ),
+    "dawn": dict(
+        medio="Dawn", pais_medio="PAK", region_medio="Asia", idioma="en", alta="2026-11-28",
+        rss=["https://www.dawn.com/feeds/world"],
+    ),
+    "daily_maverick": dict(
+        medio="Daily Maverick", pais_medio="ZAF", region_medio="África", idioma="en", alta="2026-12-07",
+        rss=["https://www.dailymaverick.co.za/dmrss/"],
+    ),
+    "japan_times": dict(
+        medio="The Japan Times", pais_medio="JPN", region_medio="Asia", idioma="en", alta="2026-12-07",
+        rss=["https://www.japantimes.co.jp/feed/"],
+    ),
+    "middle_east_eye": dict(
+        medio="Middle East Eye", pais_medio="GBR", region_medio="Oriente Medio", idioma="en", alta="2026-12-14",
+        rss=["https://www.middleeasteye.net/rss"],
+    ),
+    "el_tiempo": dict(
+        medio="El Tiempo", pais_medio="COL", region_medio="América Latina", idioma="es", alta="2026-12-14",
+        rss=["https://www.eltiempo.com/rss/mundo.xml"],
+    ),
+    "la_jornada": dict(
+        medio="La Jornada", pais_medio="MEX", region_medio="América Latina", idioma="es", alta="2026-12-21",
+        rss=["https://www.jornada.com.mx/rss/mundo.xml"],
+    ),
+    "npr": dict(
+        medio="NPR", pais_medio="USA", region_medio="América del Norte", idioma="en", alta="2026-12-21",
+        rss=["https://feeds.npr.org/1004/rss.xml"],
+    ),
+    "premium_times": dict(
+        medio="Premium Times", pais_medio="NGA", region_medio="África", idioma="en", alta="2026-12-28",
+        rss=["https://www.premiumtimesng.com/feed"],
+    ),
+    "clarin": dict(
+        medio="Clarín", pais_medio="ARG", region_medio="América Latina", idioma="es", alta="2026-12-28",
+        rss=["https://www.clarin.com/rss/mundo/"],
+    ),
+    "mercopress": dict(
+        medio="MercoPress", pais_medio="URY", region_medio="América Latina", idioma="en", alta="2027-01-04",
+        rss=["https://en.mercopress.com/rss/"],
+    ),
+    "france24_en": dict(
+        medio="France 24", pais_medio="FRA", region_medio="Europa", idioma="en", alta="2027-01-04", activo_local=False,
+        rss=["https://www.france24.com/en/rss"],
+    ),
+    "rfi_es": dict(
+        medio="RFI Español", pais_medio="FRA", region_medio="Europa", idioma="es", alta="2027-01-11", activo_local=False,
+        rss=["https://www.rfi.fr/es/rss"],
+    ),
 }
 
 # Dominios para GDELT (respaldo para medios sin histórico en sitemaps).
@@ -90,3 +147,15 @@ GDELT_DOMINIOS = {
     "africanews": "domain:africanews.com",
     "scmp": "domain:scmp.com",
 }
+
+
+def esta_activa(clave: str, hoy=None) -> bool:
+    """Una fuente entra al radar el día de su `alta` (las originales no tienen fecha)."""
+    from datetime import date
+    alta = FUENTES[clave].get("alta")
+    return alta is None or date.fromisoformat(alta) <= (hoy or date.today())
+
+
+def proximas_altas(hoy=None) -> list[tuple[str, str]]:
+    """(fecha, medio) de las fuentes que todavía esperan su turno."""
+    return sorted((f["alta"], f["medio"]) for k, f in FUENTES.items() if not esta_activa(k, hoy))
