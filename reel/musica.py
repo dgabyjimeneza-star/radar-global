@@ -152,6 +152,41 @@ def ding(k=0):
     return y * 0.32
 
 
+def whoosh(dur=0.5):
+    """Barrido de aire para los cortes: ruido filtrado que sube y cae."""
+    tt = t(dur)
+    n = rng.normal(0, 1, len(tt))
+    out = np.zeros_like(n)
+    for b in range(12):
+        s0, s1 = b * len(n) // 12, (b + 1) * len(n) // 12
+        x = (b + 0.5) / 12
+        fc = 500 + 5500 * np.sin(np.pi * x) ** 2
+        out[s0:s1] = filtro(n, "bandpass", [fc * 0.6, min(fc * 1.6, 18000)])[s0:s1]
+    e = np.sin(np.pi * np.clip(tt / dur, 0, 1)) ** 2.5
+    return out * e * 0.7
+
+
+def boom():
+    """Impacto: sub que cae + chasquido + cola de ruido."""
+    tt = t(1.3)
+    sub = np.sin(2 * np.pi * np.cumsum(32 + 120 * np.exp(-tt * 18)) / SR) * np.exp(-tt * 3.2)
+    clic = filtro(rng.normal(0, 1, len(tt)), "highpass", 2500) * np.exp(-tt * 90)
+    cuerpo = filtro(rng.normal(0, 1, len(tt)), "lowpass", 1800) * np.exp(-tt * 14)
+    return np.tanh((sub * 1.1 + clic * 0.6 + cuerpo * 0.45) * 1.8) * 0.9
+
+
+def subida(dur):
+    """Riser: ruido y tono que suben con un trémolo que se acelera."""
+    tt = t(dur)
+    base = barrido(dur)
+    trem = 0.6 + 0.4 * np.sin(2 * np.pi * np.cumsum(4 + 22 * (tt / dur) ** 2) / SR)
+    return base * trem * 1.3
+
+
+def bombo_duro():
+    return np.tanh(bombo() * 2.2) * 0.95
+
+
 # ---------------------------------------------------------------- mezcla
 def poner(pista, x, seg, gan=1.0, pan=0.0):
     i = int(seg * SR)
@@ -175,18 +210,33 @@ def reverb(x, seg=1.4, mezcla=0.22):
 def componer(cfg: dict) -> np.ndarray:
     dur, rev, cierre = cfg["duracion"], cfg["revelacion"], cfg.get("cierre", cfg["duracion"] - 5)
     N = int((dur + 1) * SR)
-    ritmo, armon, efx = (np.zeros((2, N)) for _ in range(3))
+    ritmo, armon, efx, imp = (np.zeros((2, N)) for _ in range(4))
     acordes = [("A2", ["A3", "C4", "E4"]), ("F2", ["F3", "A3", "C4"]), ("C3", ["C4", "E4", "G4"]), ("G2", ["G3", "B3", "D4"])]
     compas = 4 * BEAT
 
-    # intro: tic-tac de cuenta regresiva + colchón + barrido
+    tension = cfg.get("tension", rev)
+    hueco = 0.55  # silencio seco antes de la revelación
+    # intro (escena 1): tic-tac de cuenta regresiva + colchón
     k = 0.0
-    while k < rev - 0.05:
+    while k < tension - 0.05:
         poner(efx, tic() if int(k / (BEAT / 2)) % 2 == 0 else toc(), k, 0.8, -0.2 if int(k / (BEAT / 2)) % 2 else 0.2)
         k += BEAT / 2
-    poner(armon, colchon([nota("A2"), nota("E3"), nota("A3")], rev + 0.5), 0, 1.0)
-    poner(efx, barrido(min(3.0, rev)), max(0, rev - 3.0), 0.55)
-    poner(efx, golpe(True), rev, 1.0)
+    poner(armon, colchon([nota("A2"), nota("E3"), nota("A3")], rev - hueco), 0, 1.0)
+    # tensión (escenas 2–3): bombo seco en negras, tic en corcheas, bajo pedal grave
+    pos, b = tension, 0
+    while pos < rev - hueco - 0.05:
+        poner(ritmo, bombo_duro(), pos, 0.85)
+        poner(efx, tic(), pos + BEAT / 2, 0.55, 0.3)
+        if b % 2 == 1:
+            poner(ritmo, palmas(), pos, 0.45, -0.1)
+        poner(armon, bajo(nota("A1"), BEAT * 0.9), pos, 0.75)
+        b += 1
+        pos = tension + b * BEAT
+    # subida de 2,6 s que se corta en seco; silencio; golpe gigante
+    poner(efx, subida(2.6), rev - hueco - 2.6, 0.75)
+    poner(efx, golpe(True), rev, 1.15)
+    poner(imp, boom(), rev, 1.0)
+    poner(efx, platillo(True) * 2.0, rev, 0.8)
 
     # groove desde la revelación hasta el cierre
     inicio = rev
@@ -197,7 +247,7 @@ def componer(cfg: dict) -> np.ndarray:
         # bombo 4/4, palmas en 2 y 4, platillos en semicorcheas
         if b % 4 == 0 and pos + compas <= cierre + 0.01:
             pass
-        poner(ritmo, bombo(), pos, 1.0)
+        poner(ritmo, bombo_duro(), pos, 1.0)
         if b % 2 == 1:
             poner(ritmo, palmas(), pos, 0.75, 0.05)
         for s in range(4):
@@ -216,8 +266,13 @@ def componer(cfg: dict) -> np.ndarray:
         pos = inicio + b * BEAT
 
     for g in cfg.get("golpes", []):
-        poner(efx, golpe(False), g, 0.7)
-        poner(efx, platillo(True) * 1.4, g, 0.6, -0.3)
+        poner(imp, boom(), g, 0.85)
+        poner(efx, golpe(False), g, 0.5)
+        poner(efx, platillo(True) * 1.4, g, 0.55, -0.3)
+    for c in cfg.get("cortes", []):
+        if abs(c - (rev - 0.25)) < 0.05:
+            continue  # antes de la revelación va el silencio, no el whoosh
+        poner(efx, whoosh(0.45), c - 0.2, 0.75, 0.35)
     poner(efx, golpe(True), cierre, 0.9)
     for x in cfg.get("toques", []):
         poner(efx, toque(), x, 0.9)
@@ -235,18 +290,28 @@ def componer(cfg: dict) -> np.ndarray:
 
     mezcla = ritmo * 0.9 + reverb(armon, 1.6, 0.25) * 0.85 + reverb(efx, 1.2, 0.2) * 0.9
     mezcla = mezcla[:, : int(dur * SR)]
+    i0, i1 = int((rev - hueco) * SR), int(rev * SR)
+    caida = int(0.03 * SR)
+    mezcla[:, i0:i0 + caida] *= np.linspace(1, 0, caida)
+    mezcla[:, i0 + caida:i1] = 0
     # fundido final y masterizado suave
     fin = int(1.5 * SR)
     mezcla[:, -fin:] *= np.linspace(1, 0, fin) ** 1.5
-    mezcla /= np.max(np.abs(mezcla)) + 1e-9
+    pico = np.max(np.abs(mezcla)) + 1e-9
+    mezcla /= pico
     mezcla = np.tanh(mezcla * 1.6) / np.tanh(1.6)
-    return (mezcla * 0.89).astype(np.float32)
+    # golpes: pista aparte (no se agacha con la voz)
+    imp = reverb(imp, 0.9, 0.15)[:, : int(dur * SR)]
+    imp = np.tanh(imp / (np.max(np.abs(imp)) + 1e-9) * 1.3) / np.tanh(1.3)
+    return (mezcla * 0.89).astype(np.float32), (imp * 0.89).astype(np.float32)
 
 
 if __name__ == "__main__":
     from scipy.io import wavfile
 
     cfg = json.load(open(sys.argv[1]))
-    audio = componer(cfg)
+    audio, golpes = componer(cfg)
     wavfile.write(sys.argv[2], SR, (audio.T * 32767).astype(np.int16))
+    if len(sys.argv) > 3:
+        wavfile.write(sys.argv[3], SR, (golpes.T * 32767).astype(np.int16))
     print("música:", sys.argv[2], round(audio.shape[1] / SR, 2), "s")

@@ -42,3 +42,13 @@ Cifra (de `analisis_radar.ipynb`): 7,5 notas sobre Europa por cada una sobre Áf
 > Y el problema no eres tú. La prensa internacional casi no mira medio mundo: por cada noticia sobre África, siete y media sobre Europa.
 > Hicimos Radar Global para eso. Diez periódicos, seis regiones, todo ordenado por tema y país. Tocas un país, comparas titulares, te llevas el briefing.
 > Gratis. Sin registro. Link en la bio.
+
+## 5. Edición "impacto" (v3)
+
+Mismo guion y voz; cambia el montaje y el sonido para que pegue:
+
+- **Golpes sincronizados imagen + sonido.** `remotion/src/impactos.json` marca los momentos clave de cada escena; `ensamblar.py` los convierte en segundos y los usan la música (boom en pista propia, que no se agacha con la voz) y el video (sacudida, zoom, destello, separación de color).
+- **Palabras a pantalla completa:** "10 MINUTOS", "40 PESTAÑAS", "0 RESPUESTAS", "7,5×", "RADAR GLOBAL" letra por letra, y los números 01–04 de cada función.
+- **Latigazos** horizontales con desenfoque de movimiento entre escenas; las ventanas del portal caen desde grande.
+- **Antes de la revelación:** subida de 2,6 s, corte a negro y silencio total de 0,55 s; luego el golpe más fuerte del video.
+- **Ritmo:** desde la escena 2 entra un bombo seco de tensión; después de la revelación, el beat completo y la imagen late con el bombo.

@@ -31,7 +31,7 @@ PAUSA = 0.5
 PAUSA_LARGA = {2: 0.6, 3: 1.0, 4: 1.5, 5: 0.7, 9: 0.7}   # después del segmento n (silencio antes de la revelación)
 COLA = 3.4
 # desplazamiento (s) desde el inicio de cada escena para los efectos de sonido
-TOQUES = {6: [1.4], 8: [0.7, 1.75]}   # clics del cursor en el portal
+TOQUES = {5: [0.0, 0.55, 1.1, 1.65], 6: [1.4], 8: [0.7, 1.75]}   # clics del cursor en el portal
 DINGS: dict = {}
 
 
@@ -92,22 +92,25 @@ def main():
 
     # lanzamiento: el golpe grande cae cuando aparece la marca (segmento 4)
     revelacion = round(escenas[3]["ini"], 3)
-    s3 = escenas[2]
-    golpes = [escenas[1]["ini"], round(s3["ini"] + 0.72 * (s3["fin"] - s3["ini"]), 3)] + [e["ini"] for e in escenas[4:9]]
+    mapa = json.load(open(os.path.join(SRC, "impactos.json")))
+    impactos = sorted({round(e["ini"] + fr * (e["fin"] - e["ini"]), 3) for e in escenas for fr in mapa.get(str(e["n"]), [])})
+    golpes = [x for x in impactos if abs(x - revelacion) > 0.05]
+    cortes = [round(e["ini"] - 0.25, 3) for e in escenas[1:]]
     cfg = {"duracion": round(total, 3), "revelacion": revelacion,
-           "golpes": golpes, "cierre": round(escenas[-1]["fin"] + 0.15, 3),
+           "golpes": golpes, "cortes": cortes, "tension": escenas[1]["ini"], "cierre": round(escenas[-1]["fin"] + 0.15, 3),
            "toques": [round(escenas[n - 1]["ini"] + o, 3) for n, os_ in TOQUES.items() for o in os_],
            "dings": [round(escenas[n - 1]["ini"] + o, 3) for n, os_ in DINGS.items() for o in os_]}
     json.dump(cfg, open(os.path.join(tmp, "musica.json"), "w"), indent=1)
-    subprocess.run([sys.executable, os.path.join(AQUI, "musica.py"), os.path.join(tmp, "musica.json"), os.path.join(tmp, "musica.wav")], check=True)
+    subprocess.run([sys.executable, os.path.join(AQUI, "musica.py"), os.path.join(tmp, "musica.json"), os.path.join(tmp, "musica.wav"), os.path.join(tmp, "golpes.wav")], check=True)
 
     # mezcla: la música baja ~8 dB cuando habla la voz
-    ff("-i", os.path.join(tmp, "musica.wav"), "-i", os.path.join(tmp, "voz.wav"), "-filter_complex",
+    ff("-i", os.path.join(tmp, "musica.wav"), "-i", os.path.join(tmp, "voz.wav"), "-i", os.path.join(tmp, "golpes.wav"), "-filter_complex",
        "[1:a]aresample=44100,pan=stereo|c0=c0|c1=c0,asplit=2[v1][v2];"
        "[0:a]volume=0.55[m];[m][v1]sidechaincompress=threshold=0.035:ratio=6:attack=20:release=380[md];"
-       "[md][v2]amix=inputs=2:weights='1 1.25':normalize=0,alimiter=limit=0.93[out]",
+       "[2:a]volume=0.62[g];"
+       "[md][v2][g]amix=inputs=3:weights='1 1.25 1':normalize=0,alimiter=limit=0.93[out]",
        "-map", "[out]", "-ar", "44100", os.path.join(PUB, "mezcla.wav"))
-    json.dump({"total": round(total, 3), "revelacion": revelacion, "escenas": escenas, "subtitulos": subt,
+    json.dump({"total": round(total, 3), "revelacion": revelacion, "impactos": impactos, "escenas": escenas, "subtitulos": subt,
                "toques": cfg["toques"], "dings": cfg["dings"]},
               open(os.path.join(SRC, "tiempos.json"), "w"), ensure_ascii=False, indent=1)
     print(f"total {total:.2f} s · revelación {revelacion:.2f} s · {len(subt)} subtítulos")

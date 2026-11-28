@@ -1,0 +1,43 @@
+{
+ "_nota": "Momentos de impacto por escena (fracción de la voz de esa escena). Los usan la música (ensamblar.py) y el video (sacudida, destello, golpe tipográfico).",
+ "1": [
+  0.12,
+  0.45,
+  0.7
+ ],
+ "2": [
+  0.0,
+  0.3,
+  0.58,
+  0.86
+ ],
+ "3": [
+  0.72
+ ],
+ "4": [
+  0.0,
+  0.5,
+  1.15
+ ],
+ "5": [
+  0.0
+ ],
+ "6": [
+  0.0
+ ],
+ "7": [
+  0.0
+ ],
+ "8": [
+  0.0
+ ],
+ "9": [
+  0.0
+ ],
+ "10": [
+  0.0,
+  0.28,
+  0.42,
+  0.66
+ ]
+}
