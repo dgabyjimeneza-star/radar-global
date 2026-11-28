@@ -183,7 +183,7 @@ export const Latigo: React.FC<{ id: string; dir: 1 | -1; dur: number; entra?: bo
   const x = pIn * dir * 1180 - pOut * dir * 520;
   const m = Math.max(pIn, pOut);
   return (
-    <AbsoluteFill data-latigo={id} style={{ translate: `${x}px 0`, transform: m > 0.01 ? `skewX(${-dir * m * 14}deg) scaleX(${1 + m * 0.25})` : undefined, filter: m > 0.02 ? `blur(${m * 26}px)` : undefined }}>
+    <AbsoluteFill data-latigo={id} style={{ translate: `${x}px 0`, transform: m > 0.01 ? `skewX(${-dir * m * 18}deg) scaleX(${1 + m * 0.3})` : undefined, opacity: pOut > 0 ? 1 - pOut * 0.6 : 1 }}>
       {children}
     </AbsoluteFill>
   );
