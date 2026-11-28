@@ -7,15 +7,15 @@ Tono: directo, cercano, con postura. Interactivo: le habla al espectador y le ha
 
 | # | Escena (pantalla) | Locución |
 |---|---|---|
-| 1 | Pregunta gigante + cuenta regresiva | Adivina. Por cada noticia sobre África… ¿cuántas hubo sobre Europa? |
+| 1 | Pregunta sobre un globo que gira | Adivina: por cada noticia sobre África, ¿cuántas hubo sobre Europa? |
 | 2 | Barras de "2", "3" que se descartan, golpe "7,5×" | ¿Dos? ¿Tres? Más. Siete y media. |
 | 3 | Contador de notas y logos/siglas de 10 periódicos | Lo sabemos porque leímos diez mil noticias de diez periódicos. Durante ocho semanas. |
 | 4 | Dos círculos: población vs. notas (Nigeria / Israel) | Nigeria tiene doscientos treinta millones de habitantes. Salió en veintiocho notas. Israel tiene diez millones. Salió en quinientas ochenta y siete. |
 | 5 | Retícula de 100 personas vs. 100 notas | Asia del Sur. Ahí vive una de cada cuatro personas del planeta. Le tocaron tres de cada cien noticias. |
 | 6 | Titulares reales que chocan, palabras resaltadas | Y cuando algo sí sale, no se cuenta igual. Misma noticia, Costa Rica y una relatora de la ONU: un diario titula «terrorismo». Otro, «humillada». |
-| 7 | Demo de la web en un celular: tocar un país | Por eso armamos Radar Global. Tocas un país y ves quién habla de él. Y cómo. |
-| 8 | Capa de juego: +XP, misiones, pasaporte | Y sí, es un juego. Puntos, misiones, un pasaporte… que se llena con los países que nadie mira. |
-| 9 | Cierre con la marca | No es para leer más noticias. Es para ver las que faltan. Radar Global. El link está en la bio. |
+| 7 | El portal en escritorio y celular, la cámara orbita | Por eso armamos Radar Global. Tocas un país y ves quién habla de él, y cómo lo cuenta. |
+| 8 | El portal en 3D: buscar, briefing, idioma, modo oscuro | ¿Cinco minutos antes de clase? Buscas un tema, abres el briefing, y ves también lo que nadie está mirando. |
+| 9 | El globo se enciende, cierre con la marca | No es para leer más noticias. Es para ver las que faltan. Esto es Radar Global, y el link está en la bio. |
 
 Cifras (de `analisis_radar.ipynb`, corpus comparable de 9.806 notas de 5 medios): 7,5 notas sobre Europa por cada una sobre África subsahariana; Nigeria 28 notas (233 M hab.), Israel 587 (10 M); Asia del Sur 25,5% de la población y 3,3% de las notas. "Diez mil noticias" = 10.069 notas en total.
 
@@ -24,7 +24,7 @@ Cifras (de `analisis_radar.ipynb`, corpus comparable de 9.806 notas de 5 medios)
 1. **Abre con una pregunta al espectador**, no con "En un mundo hiperconectado…". Obliga a pensar un número antes de ver el dato.
 2. **Ritmo en zigzag:** frases de 1 a 3 palabras ("Más.", "Y cómo.") pegadas a frases largas, para que no suene a lectura plana.
 3. **Cero adjetivos inflados** ("crucial", "fascinante", "revolucionario"): los números hacen el trabajo.
-4. **Sin la tríada simétrica de siempre.** Donde hay lista ("puntos, misiones, un pasaporte…"), se rompe con un giro: "…que se llena con los países que nadie mira".
+4. **Sin la tríada simétrica de siempre.** La enumeración ("buscas un tema, abres el briefing…") se rompe con un giro: "…y ves también lo que nadie está mirando".
 5. **Postura explícita** en el cierre: "No es para leer más noticias. Es para ver las que faltan."
 6. **Lenguaje de conversación:** "armamos", "le tocaron", "y sí, es un juego", "el link está en la bio".
 7. **Cifras escritas como se dicen** ("siete y media", "quinientas ochenta y siete"), para que la voz no las lea como dígitos.

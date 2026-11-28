@@ -19,7 +19,7 @@ La carpeta `web/` es un sitio estático (HTML, CSS y JavaScript, sin servidor) q
 
 - **Todo tiene enlace propio:** `#/historia/<id>`, `#/pais/<ISO3>`, `#/tema/<id>`, `#/briefing`, `#/juega`, `#/mi-radar`. Se pueden compartir y abren directo.
 - **Modo claro/oscuro y español/inglés.** Los titulares se muestran siempre en su idioma original.
-- **Juego sin cuentas:** puntos, niveles, racha de días, 3 misiones diarias, pasaporte de países visitados (tu mapa frente al mapa de la prensa), insignias, un quiz de 7 preguntas y "Más o menos" infinito. Todo se guarda en el navegador.
+- **Interactiva, sin cuentas ni puntos:** mapa con tooltips y clic a cada país, filtros por periodo y tema, historias con todos los titulares, "¿Lo adivinas?" (siete preguntas y "Compara dos países" con los datos reales) y briefing descargable.
 - **Búsqueda por significado** dentro del navegador: el modelo MiniLM multilingüe se descarga la primera vez (~120 MB) y compara tu frase con los vectores de las notas.
 - **Diseño:** "atlas editorial". Gloock para titulares, Schibsted Grotesk para la interfaz, IBM Plex Mono para los datos; papel y tinta con un solo acento verde esmeralda (`#0F7B5F` / `#3DD6A3`), grilla de 8 px, radios de 0 y 4 px.
 
@@ -183,24 +183,28 @@ Sobre el tamaño del repositorio: cada corrida reescribe `historias.parquet` y `
 
 ### Reel (60 s, vertical 1080×1920): `reel/reel_radar_global.mp4`
 
-Motion graphics hechos con código en [Remotion](https://www.remotion.dev/) (`reel/remotion/`), con la misma identidad de la web. Son 9 escenas sincronizadas con la voz:
-1. pregunta al espectador con cuenta regresiva;
+Motion graphics hechos con código en [Remotion](https://www.remotion.dev/) (`reel/remotion/`). Hay dos protagonistas:
+- **un globo de puntos que gira:** la cámara viaja de África a Europa, de Nigeria a Israel y a Asia del Sur, y los puntos se encienden con los datos;
+- **el portal real en ventanas 3D** (navegador y celular): la cámara orbita mientras se ve la web en uso (mapa, "Lo que no vemos", país, búsqueda, modo oscuro e inglés).
+
+Son 9 escenas sincronizadas con la voz:
+1. pregunta sobre el globo;
 2. "7,5×";
-3. 10.069 notas y 10 periódicos;
-4. Nigeria vs. Israel;
-5. Asia del Sur (retícula de 100);
-6. dos titulares de la misma noticia;
-7. la web real en un celular;
-8. la capa de juego;
-9. cierre.
+3. aparece el portal con 10.069 notas;
+4. viaje Nigeria → Israel;
+5. Asia del Sur;
+6. "terrorismo" / "humillada" sobre el portal;
+7. escritorio y celular;
+8. herramientas para clase;
+9. cierre con el globo encendido.
 
 | Pieza | Cómo se hizo |
 |---|---|
 | **Guion** | `reel/guion.md`, escrito con la skill *Voz Humana Anti-IA* (ritmo en zigzag, preguntas al espectador, sin muletillas de IA). Incluye una versión alternativa más opinada. |
 | **Voz** | XTTS-v2 (Coqui), voz femenina "Claribel Dervla" en español. **Licencia CPML: solo uso no comercial.** Cada frase se generó varias veces y se escogió la toma que Whisper transcribe igual al guion (`reel/voz/retomas.py`, `verificar_whisper.py`). |
-| **Música** | Original, sintetizada por código (`reel/musica.py`): electrónica sobria a 116 BPM en La menor, tic-tac de cuenta regresiva, golpes en cada cambio de escena y efectos de toque y "puntos". Sin muestras ni derechos de terceros. |
+| **Música** | Original, sintetizada por código (`reel/musica.py`): electrónica sobria a 116 BPM en La menor, tic-tac de cuenta regresiva, golpes en cada cambio de escena y efectos de clic. Sin muestras ni derechos de terceros. |
 | **Mezcla** | `reel/ensamblar.py`: recorta silencios, acelera la voz ×1,12 sin cambiar el tono, calcula subtítulos y tiempos, y baja la música cuando habla la voz (compresión lateral). Resultado: −11,5 LUFS. |
-| **Demo** | `reel/remotion/public/web_*.mp4`, grabaciones reales de la web en un celular (Playwright). |
+| **Portal** | `reel/remotion/public/esc_*.mp4` (escritorio) y `web_pais.mp4` (celular): grabaciones reales de la web con Playwright. `reel/remotion/scripts/puntos.mjs` precalcula el mapa de puntos del globo. |
 
 Para regenerarlo:
 

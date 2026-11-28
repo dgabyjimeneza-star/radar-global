@@ -1,5 +1,5 @@
 {
- "total": 64.411,
+ "total": 63.159,
  "revelacion": 7.255,
  "escenas": [
   {
@@ -47,13 +47,13 @@
   {
    "n": 8,
    "ini": 47.325,
-   "fin": 54.47,
-   "texto": "Y sí, es un juego. Puntos, misiones, un pasaporte... que se llena con los países que nadie mira."
+   "fin": 53.218,
+   "texto": "¿Cinco minutos antes de clase? Buscas un tema, abres el briefing, y ves también lo que nadie está mirando."
   },
   {
    "n": 9,
-   "ini": 54.92,
-   "fin": 61.811,
+   "ini": 53.668,
+   "fin": 60.559,
    "texto": "No es para leer más noticias. Es para ver las que faltan. Esto es Radar Global, y el link está en la bio."
   }
  ],
@@ -219,83 +219,71 @@
    "fin": 47.005
   },
   {
-   "texto": "Y sí,",
+   "texto": "¿Cinco minutos antes de",
    "ini": 47.325,
-   "fin": 47.705
+   "fin": 48.577
   },
   {
-   "texto": "es un juego.",
-   "ini": 47.705,
-   "fin": 48.906
+   "texto": "clase? Buscas un tema,",
+   "ini": 48.577,
+   "fin": 49.776
   },
   {
-   "texto": "Puntos, misiones,",
-   "ini": 48.906,
-   "fin": 50.044
+   "texto": "abres el briefing,",
+   "ini": 49.776,
+   "fin": 50.767
   },
   {
-   "texto": "un pasaporte…",
-   "ini": 50.044,
-   "fin": 51.309
+   "texto": "y ves también lo",
+   "ini": 50.767,
+   "fin": 51.653
   },
   {
-   "texto": "que se llena con",
-   "ini": 51.309,
-   "fin": 52.384
-  },
-  {
-   "texto": "los países que nadie",
-   "ini": 52.384,
-   "fin": 53.711
-  },
-  {
-   "texto": "mira.",
-   "ini": 53.711,
-   "fin": 54.47
+   "texto": "que nadie está mirando.",
+   "ini": 51.653,
+   "fin": 53.218
   },
   {
    "texto": "No es para leer",
-   "ini": 54.92,
-   "fin": 55.809
+   "ini": 53.668,
+   "fin": 54.557
   },
   {
    "texto": "más noticias.",
-   "ini": 55.809,
-   "fin": 56.921
+   "ini": 54.557,
+   "fin": 55.668
   },
   {
    "texto": "Es para ver las",
-   "ini": 56.921,
-   "fin": 57.81
+   "ini": 55.668,
+   "fin": 56.558
   },
   {
    "texto": "que faltan.",
-   "ini": 57.81,
-   "fin": 58.81
+   "ini": 56.558,
+   "fin": 57.558
   },
   {
    "texto": "Esto es Radar Global,",
-   "ini": 58.81,
-   "fin": 60.033
+   "ini": 57.558,
+   "fin": 58.78
   },
   {
    "texto": "y el link está",
-   "ini": 60.033,
-   "fin": 60.867
+   "ini": 58.78,
+   "fin": 59.614
   },
   {
    "texto": "en la bio.",
-   "ini": 60.867,
-   "fin": 61.811
+   "ini": 59.614,
+   "fin": 60.559
   }
  ],
  "toques": [
-  42.501,
-  44.701
+  43.601,
+  49.425,
+  51.825,
+  52.825
  ],
- "dings": [
-  47.825,
-  48.825,
-  49.925
- ]
+ "dings": []
 }

@@ -1,5 +1,4 @@
 import { TXT, SIGLA } from "./i18n.js";
-import { Progreso, NIVELES, INSIGNIAS } from "./progreso.js";
 
 /* =====================================================================
    Utilidades
@@ -16,7 +15,6 @@ const S = {
   brief: { modo: "semana", foco: null },
 };
 let D = {}, SEL = [], diaN = [];
-const P = new Progreso();
 
 const t = (k, ...a) => { const v = (TXT[S.lang] || TXT.es)[k] ?? TXT.es[k] ?? k; return typeof v === "function" ? v(...a) : v; };
 const nf = (n, d = 0) => new Intl.NumberFormat(S.lang, { maximumFractionDigits: d, minimumFractionDigits: d }).format(n);
@@ -169,13 +167,6 @@ function mayorPoligono(f) {
   for (const c of f.geometry.coordinates) { const g = { type: "Polygon", coordinates: c }, a = d3.geoArea(g); if (a > area) { area = a; mejor = g; } }
   return mejor;
 }
-function miniMapa(svgEl, colorDe) {
-  const W = 480, H = 250, proj = d3.geoNaturalEarth1().fitExtent([[1, 1], [W - 1, H - 1]], { type: "Sphere" }), path = d3.geoPath(proj);
-  const svg = d3.select(svgEl).attr("viewBox", `0 0 ${W} ${H}`);
-  svg.append("path").attr("class", "esfera").attr("d", path({ type: "Sphere" }));
-  svg.append("g").selectAll("path").data(M.geo.features).join("path").attr("d", path).attr("fill", (f) => colorDe(D.isoDeNum[+f.id])).attr("stroke", css("--papel")).attr("stroke-width", .4);
-}
-
 /* =====================================================================
    Historias
    ===================================================================== */
@@ -251,7 +242,7 @@ function filasTitulares(filas) {
    Juego: quiz y "Más o menos"
    ===================================================================== */
 const J = { ronda: [], i: 0, ok: [], resp: false };
-const MM = { racha: 0, a: null, b: null, resp: false };
+const MM = { a: null, b: null, resp: false };
 function pintarModos() { $$("#juego-modos button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.modoJuego === S.modoJuego))); }
 function pintarJuego(estado) {
   pintarModos();
@@ -268,7 +259,7 @@ function pintarJuego(estado) {
     caja.innerHTML = `<div class="juego__final estallido"><div class="n">${n}<small>/7</small></div><p>${esc(t("juego.msg")[Math.min(3, Math.floor(n / 7 * 4))])}</p>
       <div class="juego__acc" style="justify-content:center"><button class="btn btn--linea" type="button" data-j="compartir">${t("juego.compartir")}</button>
       <button class="btn btn--fuerte" type="button" data-j="empezar">${t("juego.otra")}</button></div></div>`;
-    P.quiz(n); return;
+    return;
   }
   const q = J.ronda[J.i];
   const barra = J.ronda.map((_, j) => `<i class="${j < J.i ? (J.ok[j] ? "ok" : "no") : j === J.i ? "ahora" : ""}"></i>`).join("");
@@ -313,10 +304,9 @@ function responderQuiz(valor) {
     fb = `<b>${err <= q.paso ? t("juego.bien") : ok ? t("juego.cerca") : t("juego.lejos")}</b>${t("juego.era", nf(q.v, 1) + (q.clave === "europa_por_africa" ? "×" : "%"))}`;
   }
   J.ok[J.i] = ok;
-  $("#j-fb").innerHTML = fb + (ok ? `<span class="xp">+10 ${t("prog.pts")}</span>` : "");
+  $("#j-fb").innerHTML = fb;
   const sig = $('[data-j="sig"]'); sig.hidden = false; sig.focus({ preventScroll: true });
   const caja = $("#juego-caja"); caja.classList.remove("estallido", "sacudir"); void caja.offsetWidth; caja.classList.add(ok ? "estallido" : "sacudir");
-  if (ok) P.sumar(10, "quiz");
 }
 // ---- Más o menos (infinito)
 function parMM() {
@@ -331,7 +321,7 @@ function parMM() {
     const sorpresa = (pob[a[0]] - pob[b[0]]) * (a[1] - b[1]) < 0; // el menos poblado sale más
     return sorpresa || Math.random() < 0.35;
   };
-  let a = MM.b && MM.racha ? MM.b : pick(), b = pick(), n = 0;
+  let a = pick(), b = pick(), n = 0;
   while (!bueno(a, b) && n++ < 400) b = pick();
   MM.a = a; MM.b = b; MM.resp = false;
 }
@@ -339,13 +329,11 @@ function pintarMM(estado) {
   const caja = $("#juego-caja");
   if (estado === "inicio") {
     caja.innerHTML = `<div class="juego__final"><p style="margin-top:0">${t("mm.intro")}</p>
-      <div class="mm-marcador" style="justify-content:center"><div>${t("mm.mejor")}<b>${P.e.mejorMM}</b></div></div>
       <button class="btn btn--fuerte" type="button" data-j="mm-empezar">${t("juego.empezar")}</button></div>`; return;
   }
   const carta = (k, [iso]) => { const pob = D.analisis.poblacion[iso];
     return `<button type="button" class="mm-carta" data-mm="${k}"><span class="pob">${nf(pob / 1e6, pob < 2e7 ? 1 : 0)} M ${t("juego.pob")}</span><span class="nombre">${esc(paisN(iso))}</span><span class="n" data-n></span></button>`; };
-  caja.innerHTML = `<div class="mm-marcador"><div>${t("mm.racha")}<b>${MM.racha}</b></div><div>${t("mm.mejor")}<b>${Math.max(P.e.mejorMM, MM.racha)}</b></div></div>
-    <p class="juego__q">${t("juego.q.pais")}</p>
+  caja.innerHTML = `<p class="juego__q">${t("juego.q.pais")}</p>
     <div class="mm-par">${carta("a", MM.a)}<span class="mm-vs">vs.</span>${carta("b", MM.b)}</div>
     <div class="juego__fb" id="j-fb"></div><div class="juego__acc"><button class="btn btn--fuerte" type="button" data-j="mm-sig" hidden></button></div>`;
 }
@@ -355,44 +343,10 @@ function responderMM(k) {
   $$(".mm-carta").forEach((c) => { c.disabled = true; const par = c.dataset.mm === "a" ? MM.a : MM.b; contar(c.querySelector("[data-n]"), par[1], 0, 700);
     if (c.dataset.mm === gana) c.classList.add("ok"); else if (c.dataset.mm === k) c.classList.add("no"); });
   const sig = $('[data-j="mm-sig"]'); sig.hidden = false;
-  if (ok) { MM.racha++; P.sumar(2, "mm"); P.masMenos(MM.racha); $("#j-fb").innerHTML = `<b>${t("juego.bien")}</b><span class="xp">+2 ${t("prog.pts")}</span>`; sig.textContent = t("juego.sig"); }
-  else { $("#j-fb").innerHTML = `<b>${t("mm.fallo", MM.racha)}</b>${t("mm.pista")}`; P.masMenos(MM.racha); MM.racha = 0; sig.textContent = t("juego.otra"); $("#juego-caja").classList.add("sacudir"); setTimeout(() => $("#juego-caja").classList.remove("sacudir"), 450); }
+  if (ok) { $("#j-fb").innerHTML = `<b>${t("juego.bien")}</b>${t("mm.dato", nf(MM.a[1]), nf(MM.b[1]))}`; sig.textContent = t("mm.otro"); }
+  else { $("#j-fb").innerHTML = `<b>${t("juego.mal")}</b>${t("mm.pista")}`; sig.textContent = t("mm.otro"); $("#juego-caja").classList.add("sacudir"); setTimeout(() => $("#juego-caja").classList.remove("sacudir"), 450); }
   sig.focus({ preventScroll: true });
 }
-
-/* =====================================================================
-   Panel de progreso
-   ===================================================================== */
-const ICONO_INS = (activa) => `<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="${activa ? "var(--acento)" : "none"}" stroke="${activa ? "var(--acento)" : "var(--filete)"}" stroke-width="2" stroke-dasharray="${activa ? "0" : "3 3"}"/><path d="M11 18.5l4.5 4.5L25 13.5" fill="none" stroke="${activa ? "var(--acento-sobre)" : "var(--tinta-3)"}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-function htmlNivel() {
-  const n = P.nivel(), nombre = n.actual[S.lang];
-  return `<div class="nivel-fila"><strong>${esc(nombre)}</strong><span>${nf(P.e.xp)} ${t("prog.pts")} · ${t("prog.racha", P.racha())}</span></div>
-    <div class="barra-xp"><i style="width:${Math.round(n.pct * 100)}%"></i></div>
-    <span class="mono" style="color:var(--tinta-3)">${n.sig ? t("prog.sig", nf(n.sig.xp - P.e.xp), n.sig[S.lang]) : t("prog.max")}</span>`;
-}
-function htmlMisiones() {
-  return `<ul class="misiones">${P.misionesHoy().map((m) => `<li class="mision${m.prog >= m.meta ? " hecha" : ""}"><span class="mision__check"></span>
-    <span class="mision__txt">${esc(m[S.lang])}${m.meta > 1 ? `<span class="mision__prog">${m.prog}/${m.meta}</span>` : ""}</span><span class="mision__xp">+${m.xp}</span></li>`).join("")}</ul>`;
-}
-function pintarProgreso() {
-  const n = P.nivel();
-  $("#hud-nivel").textContent = `${t("prog.nivel")} ${n.i + 1}`;
-  $("#hud-barra").style.width = Math.round(n.pct * 100) + "%";
-  $("#hud-xp").textContent = `${nf(P.e.xp)} ${t("prog.pts")}`;
-  $("#hud").title = n.actual[S.lang];
-  $("#panel-prog").innerHTML = `${htmlNivel()}<p class="rotulo" style="margin-top:32px">${t("prog.misiones")}</p>${htmlMisiones()}
-    <p style="margin-top:16px"><a href="#/mi-radar" class="enlace">${t("prog.pasaporte")} · ${t("prog.insignias")} →</a></p>`;
-}
-P.on((ev) => {
-  if (ev.tipo === "xp") {
-    const motivo = t("xp." + ev.motivo); brindis(`<b>+${ev.xp}</b><span>${esc(motivo.startsWith("xp.") ? "" : motivo)}</span>`);
-    if (ev.subio) setTimeout(() => brindis(`<b>${t("prog.nivel")} ${NIVELES.indexOf(ev.subio) + 1}</b><span>${esc(t("prog.subio", ev.subio[S.lang]))}</span>`, true), 400);
-    const hud = $("#hud"); hud.classList.remove("pulso"); void hud.offsetWidth; hud.classList.add("pulso");
-  }
-  if (ev.tipo === "mision") brindis(`<b>${t("prog.mision")}</b><span>${esc(P.misionesHoy().find((m) => m.id === ev.id)?.[S.lang] || "")}</span>`, true);
-  if (ev.tipo === "insignia") brindis(`<b>${t("prog.insignia")}</b><span>${esc(INSIGNIAS[ev.id][S.lang])}</span>`, true);
-  pintarProgreso();
-});
 
 /* =====================================================================
    Páginas
@@ -432,7 +386,6 @@ function paginaHistoria(id) {
       ${h.tm.length ? `<h2>${t("pag.temas")}</h2><div class="etiquetas">${h.tm.map((x) => `<a class="etiqueta" href="#/tema/${D.meta.temas[x].id}">${esc(temaN(x, true))}</a>`).join("")}</div>` : ""}
       ${rel.length ? `<h2>${t("pag.relacionadas")}</h2><ul class="lista">${rel.map((j) => `<li><a href="${rutaH(j)}"><strong>${esc(D.historias[j].t)}</strong><span class="meta">${nMedios(D.historias[j].m.length)} · ${fecha(D.historias[j].b)}</span></a></li>`).join("")}</ul>` : ""}
       </aside></div></div>`, h.t);
-  P.leerHistoria(h.id, h.m.length, [...new Set(h.p.map(regionDe))]);
 }
 function paginaPais(iso) {
   if (!D.paises[iso]) return notFound();
@@ -441,10 +394,10 @@ function paginaPais(iso) {
   const tt = Object.entries(cntT).sort((a, b) => b[1] - a[1]).slice(0, 6), mt = tt[0]?.[1] || 1;
   const mm = Object.entries(cntM).sort((a, b) => b[1] - a[1]).slice(0, 6), mx = mm[0]?.[1] || 1;
   const set = new Set(idx), hs = []; for (let k = 0; k < D.historias.length && hs.length < 10; k++) if (D.historias[k].n.some((i) => set.has(i))) hs.push(k);
-  const [serie, et] = semanal(idx), reg = regionDe(iso), nuevo = P.visitarPais(iso, reg, idx.length);
+  const [serie, et] = semanal(idx), reg = regionDe(iso);
   pintarPagina(`<div class="pag">
     <header class="pag__cab"><div><p class="kicker">${reg >= 0 ? esc(D.meta.regiones[reg][S.lang]) : ""}</p><h1 class="pag__t">${esc(paisN(iso))}</h1>
-      ${nuevo ? `<span class="sello">✓ ${t("xp.pais")}</span>` : ""}${idx.length < 5 ? `<p class="meta" style="margin-top:16px">${t("pag.poco")}</p>` : ""}</div>
+      ${idx.length < 5 ? `<p class="meta" style="margin-top:16px">${t("pag.poco")}</p>` : ""}</div>
       <div style="text-align:right"><div class="grande">${nf(idx.length)}</div><span class="meta" style="justify-content:flex-end">${t("pag.radar")}</span></div></header>
     <div class="pag__cuerpo"><div><h2>${t("pag.semanas")}</h2>${chispa(serie, et)}
       <h2>${t("pag.historias")}</h2><ul class="lista">${hs.map((k) => { const h = D.historias[k]; return `<li><a href="${rutaH(k)}"><strong>${esc(h.t)}</strong><span class="meta">${nMedios(h.m.length)} ${siglas(h.m, 4)} · ${fecha(h.b)}</span></a></li>`; }).join("")}</ul></div>
@@ -467,7 +420,6 @@ function paginaTema(id) {
       <h2>${t("pag.historias")}</h2><ul class="lista">${hs.map((k) => { const h = D.historias[k]; return `<li><a href="${rutaH(k)}"><strong>${esc(h.t)}</strong><span class="meta">${nMedios(h.m.length)} ${siglas(h.m, 4)} · ${fecha(h.b)}</span></a></li>`; }).join("")}</ul></div>
     <aside><h2>${t("pag.tema.paises")}</h2><div class="barras-h">${pp.map(([p, n]) => `<a href="#/pais/${p}"><span>${esc(paisN(p))}</span><i style="width:${100 * n / mp}%"></i><span>${nf(n)}</span></a>`).join("")}</div>
       <p style="margin-top:32px"><a class="btn btn--linea btn--chico" href="#/briefing/tema/${id}">${t("hoy.cta")}</a></p></aside></div></div>`, temaN(ti, true));
-  P.verTema(id);
 }
 function paginaBriefing(modo, foco) {
   S.brief = { modo: modo || "semana", foco: foco || null };
@@ -500,21 +452,6 @@ function paginaBriefing(modo, foco) {
     <div class="brief__acc"><button type="button" class="btn" data-brief-copiar>${t("brief.copiar")}</button><button type="button" class="btn btn--linea" data-brief-bajar>${t("brief.descargar")}</button></div>
     <p class="aviso-b">${t("brief.aviso")}</p></div>`, t("brief.kicker"));
 }
-function paginaMiRadar() {
-  const visit = new Set(Object.keys(P.e.pais)), regs = P.e.regiones.length;
-  const max = Math.max(...Object.values(D.totPais)), color = d3.scaleSequentialLog([1, max], d3.interpolateLab(css("--mapa-a"), css("--mapa-b")));
-  pintarPagina(`<div class="pag">
-    <header class="pag__cab"><div><p class="kicker">${t("prog.titulo")}</p><h1 class="pag__t">${esc(P.nivel().actual[S.lang])}</h1></div>
-      <div style="text-align:right"><div class="grande">${nf(P.e.xp)}</div><span class="meta" style="justify-content:flex-end">${t("prog.pts")}</span></div></header>
-    <div class="pag__cuerpo"><div>${htmlNivel()}
-      <h2>${t("prog.pasaporte")}</h2><p class="bloque__b">${t("prog.pasaporte.b", visit.size, regs)}</p>
-      <div class="dos-mapas" style="margin-top:24px"><figure><figcaption>${t("prog.tu")}</figcaption><svg id="mapa-tu"></svg></figure><figure><figcaption>${t("prog.prensa")}</figcaption><svg id="mapa-prensa"></svg></figure></div>
-      <h2>${t("prog.insignias")}</h2><div class="insignias">${Object.entries(INSIGNIAS).map(([id, x]) => { const ok = !!P.e.insignias[id];
-        return `<div class="insignia${ok ? "" : " bloq"}">${ICONO_INS(ok)}<strong>${esc(x[S.lang])}</strong><span>${esc(S.lang === "es" ? x.d_es : x.d_en)}</span></div>`; }).join("")}</div></div>
-    <aside><h2>${t("prog.misiones")}</h2>${htmlMisiones()}<p style="margin-top:48px"><button type="button" class="enlace" data-reiniciar>${t("prog.reiniciar")}</button></p></aside></div></div>`, t("prog.titulo"));
-  miniMapa($("#mapa-tu"), (iso) => (iso && visit.has(iso) ? css("--acento") : css("--mapa-0")));
-  miniMapa($("#mapa-prensa"), (iso) => (iso && D.totPais[iso] ? color(D.totPais[iso]) : css("--mapa-0")));
-}
 function notFound() { pintarPagina(`<p class="notfound">${t("pag.notfound")}</p>`, "404"); }
 function pintarPagina(html, titulo) {
   $("#inicio").hidden = true; $("#pagina").hidden = false; $("#pagina-in").innerHTML = html;
@@ -543,7 +480,6 @@ function rutear() {
   if (r === "pais") return paginaPais((a || "").toUpperCase());
   if (r === "tema") return paginaTema(a);
   if (r === "briefing") return paginaBriefing(a, b);
-  if (r === "mi-radar") return paginaMiRadar();
   notFound();
 }
 
@@ -604,9 +540,10 @@ function textosFijos() {
   $("#pie-act").textContent = t("pie.datos", fecha(D.meta.desde, { day: "numeric", month: "short", year: "numeric" }), fecha(D.meta.hasta, { day: "numeric", month: "short", year: "numeric" }));
   $("#pie-medios").innerHTML = D.meta.medios.map((m) => `<li>${esc(m.n)} <span class="mono">${m.pais}</span></li>`).join("");
   $("#btn-tema").setAttribute("aria-label", temaActual() === "dark" ? t("tema.claro") : t("tema.oscuro"));
+  $("#como-se").innerHTML = t("juego.como").map((x) => `<li>${esc(x)}</li>`).join("");
 }
 function pintarTodo() {
-  textosFijos(); pintarPortada(); filtrar(); pintarFiltros(); pintarMapa(); pintarFeed(); pintarBanda(); pintarJuego(); pintarProgreso();
+  textosFijos(); pintarPortada(); filtrar(); pintarFiltros(); pintarMapa(); pintarFeed(); pintarBanda(); pintarJuego();
   if (!$("#pagina").hidden) rutear();
 }
 
@@ -615,7 +552,7 @@ function pintarTodo() {
    ===================================================================== */
 function eventos() {
   document.addEventListener("click", async (ev) => {
-    const el = ev.target.closest("[data-tema],[data-dias],[data-lang],[data-mir],[data-ej],[data-j],[data-mm],[data-modo-juego],[data-brief],[data-copiar],[data-brief-copiar],[data-brief-bajar],[data-reiniciar],.opcion,#buscar-res a");
+    const el = ev.target.closest("[data-tema],[data-dias],[data-lang],[data-mir],[data-ej],[data-j],[data-mm],[data-modo-juego],[data-brief],[data-copiar],[data-brief-copiar],[data-brief-bajar],.opcion,#buscar-res a");
     if (!el) return;
     if (el.matches("#buscar-res a")) return cerrarBuscar();
     if (el.matches(".opcion")) return responderQuiz(el.dataset.v);
@@ -628,10 +565,9 @@ function eventos() {
     if (el.dataset.mm) return responderMM(el.dataset.mm);
     if (el.dataset.brief) { location.hash = el.dataset.brief === "semana" ? "#/briefing" : `#/briefing/${el.dataset.brief}`; return; }
     if (el.hasAttribute("data-copiar")) { try { await navigator.clipboard.writeText(location.href); brindis(`<span>${t("pag.copiado")}</span>`); } catch (e) {} return; }
-    if (el.hasAttribute("data-brief-copiar")) { try { await navigator.clipboard.writeText(paginaBriefing.md); brindis(`<span>${t("juego.copiado")}</span>`); P.briefing(); } catch (e) {} return; }
+    if (el.hasAttribute("data-brief-copiar")) { try { await navigator.clipboard.writeText(paginaBriefing.md); brindis(`<span>${t("juego.copiado")}</span>`); } catch (e) {} return; }
     if (el.hasAttribute("data-brief-bajar")) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([paginaBriefing.md], { type: "text/markdown" }));
-      a.download = `briefing-${paginaBriefing.nombre.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-")}.md`; a.click(); P.briefing(); return; }
-    if (el.hasAttribute("data-reiniciar")) { if (confirm(t("prog.reiniciar") + "?")) P.reiniciar(); return; }
+      a.download = `briefing-${paginaBriefing.nombre.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-")}.md`; a.click(); return; }
     const j = el.dataset.j;
     if (j === "empezar") { nuevaRonda(); pintarJuego("juego"); }
     else if (j === "responder") responderQuiz(+$("#j-rango").value);
@@ -653,7 +589,7 @@ function eventos() {
   $("#f-limpiar").addEventListener("click", () => { S.temas.clear(); S.dias = 7; actualizar(); });
   $("#feed-mas").addEventListener("click", () => { S.feedN += 12; pintarFeed(); });
   $("#btn-azar").addEventListener("click", () => { const hs = historiasFiltradas(); if (hs.length) location.hash = rutaH(hs[Math.floor(Math.random() * Math.min(hs.length, 80))]); });
-  $("#btn-tema").addEventListener("click", () => { const n = temaActual() === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = n; guardar("rg-tema", n); pintarMapa(); textosFijos(); if (location.hash.startsWith("#/mi-radar")) paginaMiRadar(); });
+  $("#btn-tema").addEventListener("click", () => { const n = temaActual() === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = n; guardar("rg-tema", n); pintarMapa(); textosFijos(); });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (!leer("rg-tema")) pintarMapa(); });
   $("#abrir-buscar").addEventListener("click", abrirBuscar);
   $("#buscador").addEventListener("click", (e) => { if (e.target.id === "buscador") cerrarBuscar(); });
@@ -671,5 +607,5 @@ function eventos() {
 (async function () {
   if (!["es", "en"].includes(S.lang)) S.lang = "es";
   const [mundo] = await Promise.all([fetch("vendor/countries-110m.json").then((r) => r.json()), cargar()]);
-  iniciarMapa(mundo); eventos(); pintarTodo(); P.revisarRacha(); rutear();
+  iniciarMapa(mundo); eventos(); pintarTodo(); rutear();
 })();

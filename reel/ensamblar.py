@@ -31,8 +31,8 @@ PAUSA = 0.32
 PAUSA_LARGA = {2: 0.55, 8: 0.45}   # después del segmento n
 COLA = 2.6
 # desplazamiento (s) desde el inicio de cada escena para los efectos de sonido
-TOQUES = {7: [0.35, 2.55]}            # toques en la pantalla del celular
-DINGS = {8: [0.5, 1.5, 2.6]}        # puntos, misión y sello
+TOQUES = {7: [1.45], 8: [2.1, 4.5, 5.5]}   # clics del cursor en el portal
+DINGS: dict = {}
 
 
 def ff(*args):

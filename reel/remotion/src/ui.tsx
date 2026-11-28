@@ -15,7 +15,7 @@ export const rebote = (frame: number, desde: number, dur = 22) =>
   interpolate(frame, [desde, desde + dur], [0, 1], { ...clamp, easing: Easing.bezier(0.34, 1.56, 0.64, 1) });
 
 // fondo de cada escena (para colorear subtítulos y la barra superior)
-export const FONDOS: Fondo[] = ["banda", "papel", "papel", "banda", "banda", "papel", "banda", "papel", "banda"];
+export const FONDOS: Fondo[] = ["banda", "banda", "banda", "banda", "banda", "banda", "banda", "banda", "banda"];
 export const fondoEn = (t: number): Fondo => {
   let f: Fondo = FONDOS[0];
   tiempos.escenas.forEach((e, i) => { if (t >= e.ini - 0.25) f = FONDOS[i]; });
@@ -34,10 +34,10 @@ export const Subtitulos: React.FC = () => {
   const p = rebote(frame, desde, 9);
   const oscuro = fondoEn(t) === "banda";
   return (
-    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 300, pointerEvents: "none" }}>
+    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 250, pointerEvents: "none" }}>
       <div
         style={{
-          maxWidth: 900, textAlign: "center", fontFamily: sans, fontWeight: 900, fontSize: 64, lineHeight: 1.08,
+          maxWidth: 900, textAlign: "center", fontFamily: sans, fontWeight: 900, fontSize: 54, lineHeight: 1.08,
           letterSpacing: "-0.02em", color: oscuro ? C.bandaTinta : C.tinta,
           scale: String(interpolate(p, [0, 1], [0.86, 1])), opacity: interpolate(p, [0, 0.4], [0, 1], clamp),
           textShadow: oscuro ? "0 2px 18px rgba(0,0,0,.35)" : "0 2px 14px rgba(244,241,234,.9)",
