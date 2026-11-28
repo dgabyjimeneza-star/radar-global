@@ -23,7 +23,7 @@ La carpeta `web/` es un sitio estático (HTML, CSS y JavaScript, sin servidor) q
 - **Búsqueda por significado** dentro del navegador: el modelo MiniLM multilingüe se descarga la primera vez (~120 MB) y compara tu frase con los vectores de las notas.
 - **Diseño:** "atlas editorial". Gloock para titulares, Schibsted Grotesk para la interfaz, IBM Plex Mono para los datos; papel y tinta con un solo acento verde esmeralda (`#0F7B5F` / `#3DD6A3`), grilla de 8 px, radios de 0 y 4 px.
 
-**Activar la demo (una sola vez):** en GitHub, *Settings → Pages → Build and deployment → Source: GitHub Actions*. El repositorio debe ser público (GitHub Pages es gratis para repositorios públicos). Luego, en *Actions*, corre "Publicar web (GitHub Pages)".
+**Publicación:** el workflow "Publicar web (GitHub Pages)" exporta los datos y sube la carpeta `web/` a la rama `gh-pages`, que GitHub sirve gratis (el repositorio debe ser público). Si la página no aparece, revisa en *Settings → Pages* (https://github.com/dgabyjimeneza-star/radar-global/settings/pages) que la fuente sea *Deploy from a branch → gh-pages → / (root)*.
 
 **Verla en tu computador:**
 
