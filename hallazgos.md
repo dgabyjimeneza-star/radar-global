@@ -136,7 +136,7 @@ Etiquetamos a mano 200 notas al azar:
   - Derechos humanos: 36% de cobertura.
   - Migración: solo 3 casos en la muestra, así que no hay base para medirla.
   - Algunos accidentes caen en "clima"; el incendio del Cairo, por ejemplo.
-- **Ojo:** las etiquetas manuales las hizo Claude (el asistente de IA que construyó el proyecto) leyendo cada titular, sin ver la predicción del modelo. **El equipo debe revisarlas**: hay una columna `etiqueta_revisada_estudiante` en `validacion/muestra_200.csv`.
+- **Quién etiquetó:** la primera pasada la hizo Claude (el asistente de IA que construyó el proyecto) leyendo cada titular sin ver la predicción del modelo. Después la autora revisó a mano las 200 notas y confirmó todas las etiquetas (columna `etiqueta_revisada_estudiante` en `validacion/muestra_200.csv`), así que el **79%** se mantiene y queda validado por una persona.
 
 ## Limitaciones
 

@@ -158,7 +158,7 @@ Lo que se guarda de cada nota (`data/notas/AAAA-MM.parquet`): `id, medio, pais_m
    - Calibración hecha solo con las 100 notas de desarrollo.
 3. **Historias:** agrupamiento en línea con MiniLM multilingüe. Una nota se une a la historia más parecida (similitud ≥ 0,66) abierta hace menos de 3 días; funciona entre idiomas.
 4. **Resumen extractivo:** 2–3 frases de los resúmenes RSS más cercanas al centro de la historia, sin frases casi repetidas (MMR). No usa ninguna API de pago. Siempre lleva el aviso de que es automático.
-5. **Validación:** `validacion/muestra_200.csv` tiene 200 notas al azar, 100 de desarrollo y 100 de prueba. Las etiquetas las hizo Claude leyendo los titulares sin ver la predicción. Hay una columna para que el equipo las revise y vuelva a correr la sección 4 del cuaderno.
+5. **Validación:** `validacion/muestra_200.csv` tiene 200 notas al azar, 100 de desarrollo y 100 de prueba. La primera pasada de etiquetas la hizo Claude leyendo los titulares sin ver la predicción; después la autora revisó las 200 a mano y las confirmó todas (columna `etiqueta_revisada_estudiante`). Acierto en las 100 de prueba: 79%.
 
 Hay dos modelos de embeddings. Qwen3-Embedding-0.6B (1,2 GB) clasifica los temas en el recolector, donde la memoria sobra. MiniLM (≈470 MB) se usa en la app para la búsqueda, porque tiene que caber en Streamlit Community Cloud. Los vectores se guardan en `data/emb*/`, un archivo por día, para no recalcular.
 

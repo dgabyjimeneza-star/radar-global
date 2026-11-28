@@ -1,4 +1,4 @@
-import { TXT, SIGLA } from "./i18n.js";
+import { TXT, SIGLA } from "./i18n.js?v=__V__";
 
 /* =====================================================================
    Utilidades
@@ -10,7 +10,7 @@ const leer = (k) => { try { return localStorage.getItem(k); } catch (e) { return
 const sinMov = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const S = {
-  lang: leer("rg-lang") || ((navigator.language || "es").toLowerCase().startsWith("en") ? "en" : "es"),
+  lang: leer("rg-idioma") || "es",
   dias: 7, temas: new Set(), region: -1, pais: null, multi: true, feedN: 13, mir: 0, modoJuego: "quiz",
   brief: { modo: "semana", foco: null },
 };
@@ -70,7 +70,7 @@ function brindis(html, grande = false) {
    ===================================================================== */
 async function cargar() {
   const nombres = ["meta", "notas", "historias", "paises", "analisis", "miradas", "juego"];
-  const r = await Promise.all(nombres.map((n) => fetch(`data/${n}.json`).then((x) => x.json())));
+  const r = await Promise.all(nombres.map((n) => fetch(`data/${n}.json`, { cache: "no-cache" }).then((x) => x.json())));
   nombres.forEach((n, i) => (D[n] = r[i]));
   diaN = D.notas.f.map(dia);
   D.hasta = dia(D.meta.hasta);
@@ -716,7 +716,7 @@ function eventos() {
     if (el.dataset.region != null) { const r = +el.dataset.region; if (r < 0) return; S.region = r; S.pais = null; S.dias = 0; S.feedN = 13; actualizar(); return $("#historias").scrollIntoView({ behavior: sinMov ? "auto" : "smooth" }); }
     if (el.dataset.tema != null) { const i = +el.dataset.tema; S.temas.has(i) ? S.temas.delete(i) : S.temas.add(i); S.feedN = 13; return actualizar(); }
     if (el.dataset.dias != null) { S.dias = +el.dataset.dias; S.feedN = 13; return actualizar(); }
-    if (el.dataset.lang) { S.lang = el.dataset.lang; guardar("rg-lang", S.lang); return pintarTodo(); }
+    if (el.dataset.lang) { S.lang = el.dataset.lang; guardar("rg-idioma", S.lang); return pintarTodo(); }
     if (el.dataset.mir != null) { S.mir = +el.dataset.mir; return pintarMiradas(); }
     if (el.dataset.ej) { $("#q").value = el.dataset.ej; return resultadosRapidos(el.dataset.ej); }
     if (el.dataset.modoJuego) { S.modoJuego = el.dataset.modoJuego; return pintarJuego(); }

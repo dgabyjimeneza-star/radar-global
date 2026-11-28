@@ -34,6 +34,8 @@ jobs:
         run: pip install pandas==3.1.1 pyarrow==26.0.1 numpy==2.5.5 pycountry==26.2.16 Unidecode==1.4.0 requests==2.34.2
       - name: Exportar datos para la web
         run: python exportar_web.py
+      - name: Sellar versión (el navegador baja el código nuevo en cada publicación)
+        run: sed -i "s/__V__/${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}/g" web/index.html web/js/app.js
       - name: Subir a la rama gh-pages
         run: |
           cd web

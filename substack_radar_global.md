@@ -1,75 +1,43 @@
-# Leí 10.000 noticias internacionales para saber qué le cuentan los periódicos a la gente (y qué no)
+Nadie lee todas las noticias del mundo, así que hice un programa que lo intenta
 
-*Radar Global, proyecto del semillero de Estudios Globales y Ciencia Política*
+Voy a empezar con algo que me da un poco de pena admitir. Estudio Estudios Globales y la mayoría de las veces llegaba a clase sin tener muy claro qué había pasado en el mundo esa semana. No por falta de ganas. Abría una noticia en el celular, de ahí saltaba a otra, después a un hilo, y a los veinte minutos tenía cuarenta pestañas abiertas y la cabeza igual de vacía. Hay demasiadas noticias, de demasiados países, en varios idiomas, y una persona normal no alcanza.
 
-Empiezo por una confesión: casi nunca llegaba a clase sabiendo bien qué había pasado en el mundo esa semana. Leía algo en el celular, abría una pestaña, después otra, y al final tenía cuarenta pestañas abiertas y la sensación de no saber nada. Hay demasiadas noticias, de demasiados países, en varios idiomas. Nadie las lee todas.
+De esa frustración salió Radar Global. Es una página que lee la prensa internacional por mí, la ordena y me deja verla en un mapa. Se puede usar gratis y sin registrarse en dgabyjimeneza-star.github.io/radar-global, y el código está abierto en GitHub para quien quiera revisarlo o copiarlo.
 
-Así que hice una herramienta que las lee por mí. Se llama Radar Global y se puede usar gratis, sin registrarse: [dgabyjimeneza-star.github.io/radar-global](https://dgabyjimeneza-star.github.io/radar-global/). El código está abierto en [GitHub](https://github.com/dgabyjimeneza-star/radar-global).
+La idea es sencilla de contar. Todos los días el programa recoge las noticias de política internacional de varios periódicos grandes, las clasifica por problema global (guerra, elecciones, clima, migración, salud y otros cinco temas) y por país, junta las que cuentan el mismo hecho y saca un resumen corto. Después todo eso aparece en un mapa. Tocas un país y ves qué se dijo de él esta semana. Si un titular está en inglés y tú lees en español, la página te lo traduce, y al revés también.
 
-En este texto cuento qué es, con qué datos lo armé, cómo funciona por dentro y qué encontré. También cuento lo que todavía no funciona bien, que es bastante.
+Pero detrás de la herramienta había una pregunta que me interesaba más que la herramienta misma. Si yo me informara solo con la prensa internacional, ¿qué mundo vería? Quería saber qué temas y qué países se llevan la atención, qué partes del planeta casi no aparecen y si los periódicos cuentan la misma historia de formas distintas.
 
-## La idea
+Para responder eso usé diez periódicos de seis regiones. Están The New York Times, Al Jazeera, DW en español, el South China Morning Post de Hong Kong, Infobae de Argentina, The Guardian, BBC Mundo, El País, The Hindu de India y Africanews. Esta semana entraron Euronews y Dawn, un periódico de Pakistán, y la idea es sumar dos medios nuevos cada semana hasta enero, con periódicos de Sudáfrica, Japón, Colombia, México y Nigeria, entre otros.
 
-Radar Global recoge todos los días las noticias de política internacional de varios periódicos grandes. Las ordena por problema global (guerra, elecciones, clima, migración y otros seis temas) y por país. Junta las notas que cuentan el mismo hecho y hace un resumen corto. Todo eso se ve en un mapa: tocas un país y ves qué se está diciendo de él.
+Una regla que me puse desde el principio fue no guardar nunca el texto completo de las noticias, porque no es mío. Del artículo solo me quedo con el titular, el resumen que publica el propio medio, la fecha y el enlace. Antes de leer cualquier sitio, el programa revisa el archivo donde cada periódico dice qué se puede leer de forma automática, y nunca le hace más de una petición por segundo. Eso tuvo un costo. France 24 bloquea justo al tipo de programa que usé, así que se quedó por fuera del análisis.
 
-La pregunta de fondo era simple. Si leyera solo la prensa internacional, ¿qué mundo vería? Quería saber tres cosas:
+Hoy el radar tiene casi veinte mil noticias, desde agosto. Para el análisis fui más estricta y usé 9.806 notas de los cinco periódicos que tienen archivo completo entre el 3 de octubre y el 27 de noviembre, uno por región. Los demás solo tienen los días que alcancé a leer en vivo, y mezclarlo todo habría inflado a los medios que publican más. Para comparar la atención con el tamaño de cada región usé los datos de población del Banco Mundial.
 
-1. Qué problemas y qué países se llevan la atención.
-2. Qué regiones quedan casi invisibles.
-3. Si los periódicos cuentan la misma historia de forma distinta.
+Ahora, cómo funciona por dentro, que fue la parte en la que más me equivoqué y más aprendí.
 
-## Los datos
+Cada seis horas un programa en Python lee las páginas de noticias de cada medio. Para el pasado usé los índices que los periódicos publican para que Google los encuentre, y ahí me llevé una sorpresa fea, porque en ese archivo muchos titulares no existen como tal y toca reconstruirlos a partir de la dirección web. Por eso algunos titulares viejos salen sin tildes. No es lo ideal, pero era eso o no tener historia.
 
-Usé diez periódicos de seis regiones: The New York Times (Estados Unidos), Al Jazeera (Catar), DW en español (Alemania), South China Morning Post (Hong Kong), Infobae (Argentina), The Guardian y BBC Mundo (Reino Unido), El País (España), The Hindu (India) y Africanews. Desde esta semana el radar suma dos periódicos nuevos cada semana: empezaron Euronews y Dawn (Pakistán), y en diciembre siguen Daily Maverick (Sudáfrica), The Japan Times, El Tiempo (Colombia), La Jornada (México) y otros.
+Con cada noticia el programa hace varias cosas. Busca nombres de lugares, personas y organizaciones con unos modelos de lenguaje para español e inglés, y los convierte en países, de modo que Trump cuenta para Estados Unidos y el Kremlin para Rusia. Después convierte cada titular en una especie de huella numérica con un modelo abierto que se llama Qwen3 y la compara con la descripción de los diez temas. Si ninguno se parece lo suficiente, la nota se queda sin tema, y me pareció más honesto así que forzarla. Al principio el modelo metía cualquier accidente de tránsito en migración, no sé muy bien por qué, y tuve que crear una categoría de relleno para sucesos y farándula. Luego agrupa las notas que dicen lo mismo, aunque estén en idiomas distintos, si sus huellas se parecen y salieron con pocos días de diferencia. El resumen no lo escribe una inteligencia artificial que se inventa cosas. El programa escoge las frases más representativas de lo que ya publicaron los medios, lo cual es menos bonito pero no se inventa nada.
 
-De cada nota guardo solo el titular, el resumen que publica el propio medio, la fecha y el enlace. Nunca el texto completo, porque no es mío. Antes de leer un sitio, el programa revisa su archivo robots.txt, que es donde cada periódico dice qué partes se pueden leer automáticamente, y nunca hace más de una petición por segundo al mismo sitio. Con France 24 eso tuvo un costo: su robots.txt bloquea al agente que usé para programar, así que en el análisis no está.
+Lo programé con ayuda de un asistente de inteligencia artificial, Claude Code, y no me da pena decirlo. Las preguntas, las decisiones sobre qué medir y la revisión fueron mías.
 
-El radar ya pasa de 19.000 notas, desde agosto. Para el análisis, sin embargo, usé un corte más limpio: 9.806 notas de los cinco medios que tienen archivo completo de ocho semanas, del 3 de octubre al 27 de noviembre de 2026, uno por región. Los otros medios solo tienen los días que alcancé a leer en vivo, y mezclarlos habría inflado a los que publican más.
+Lo que más me preocupaba era saber si la clasificación servía para algo. Así que tomamos 200 noticias al azar y las etiquetamos a mano. La primera pasada la hizo el asistente, y después yo las revisé una por una. Con la mitad ajusté el modelo y la otra mitad la guardé sin tocar para la prueba final. En esas cien, el modelo acierta el tema principal 79 veces, o sea, casi ocho de cada diez. Me parece bien para empezar, aunque le va mal en diplomacia y en derechos humanos, donde encuentra menos de la mitad de los casos reales.
 
-Para comparar la atención con el tamaño de cada región usé la población de 2024 del Banco Mundial.
+Y ahora sí, lo que encontré.
 
-## Cómo funciona
+La guerra y las elecciones se comen la mitad de todo. Los conflictos armados ocupan el 27,6% de las notas y la política electoral el 27,5%. Lo que pasa despacio casi no existe. La salud global es el tema menos cubierto, con 2,6%, y por cada noticia sobre salud hay casi once sobre conflictos. Eso me hizo pensar en cuánta gente se muere por cosas que nunca llegan a ser titular.
 
-Cada seis horas un programa en Python lee los RSS de los periódicos. Para el pasado usé los sitemaps, que son los índices de URL que los mismos medios publican para los buscadores. Un detalle que me costó: en ese archivo histórico muchos titulares no existen como tal y hubo que reconstruirlos a partir de la dirección web. Por eso algunos salen sin tildes.
+Estados Unidos aparece en una de cada cinco noticias, en todos los periódicos, también en los que no son estadounidenses. Después vienen China y Rusia, con un 10% cada uno. Si se juntan Estados Unidos, China, Rusia, Ucrania e Israel, al menos uno de esos cinco países sale en casi cuatro de cada diez noticias.
 
-Después vienen cuatro pasos.
+Lo que más me impactó fue comparar la atención con la cantidad de gente. En Asia del Sur vive una de cada cuatro personas del planeta, y esa región aparece en apenas el 3,3% de las notas. Por cada noticia sobre África subsahariana hubo siete y media sobre Europa. Nigeria, con 233 millones de habitantes, salió 28 veces en ocho semanas, e Israel, con diez millones, 587 veces. Hay 35 países que no aparecieron ni una sola vez. Yo pensaba que esto se explicaba porque cada periódico cubre su propia región, así que hice la prueba de quitarle a cada uno su región, y el resultado casi no se movió.
 
-Primero, los países. Un modelo de lenguaje para español y otro para inglés (spaCy) encuentran nombres de lugares, personas y organizaciones, y un diccionario los convierte en países. "Trump" cuenta para Estados Unidos, "Kremlin" para Rusia.
+La tercera pregunta fue la que más disfruté. El 27 de noviembre siete periódicos contaron que Costa Rica no dejó entrar a Francesca Albanese, la relatora de la ONU para los territorios palestinos. The Hindu puso en el titular la acusación del gobierno, que hablaba de vínculos con actos terroristas. El País puso la frase de ella diciendo que nunca se había sentido tan humillada. Es el mismo hecho, el mismo día, y quien lee uno u otro periódico se queda con una historia muy distinta en la cabeza. Con el ataque con drones que mató a dos italianos en Kuwait pasó algo parecido, porque unos medios abrieron con que Irán lo negaba, otros le atribuyeron el ataque a Irán y uno ni siquiera dijo quién había sido.
 
-Segundo, el tema. Cada titular se convierte en una lista de números (un "embedding") con un modelo abierto llamado Qwen3-Embedding, y se compara con la descripción de diez problemas globales. Si ninguno se parece lo suficiente, la nota queda sin tema. Tuve que agregar una categoría comodín para sucesos, deportes y farándula, porque sin ella el modelo metía cualquier accidente en "migración".
+También quiero ser clara con lo que no funciona. Ocho semanas es poco, y una guerra nueva o una elección grande cambiaría el ranking. Solo leo español e inglés, y sin prensa en árabe, chino, francés, hindi o suajili es muy probable que África y Asia del Sur se vean todavía más invisibles de lo que son. Cinco periódicos no son la prensa mundial. Un 16% de las notas no tiene país detectado, y contar a los presidentes como su país infla a Estados Unidos. Y el modelo se equivoca en una de cada cinco noticias.
 
-Tercero, las historias. Las notas que dicen lo mismo, en cualquier idioma, se agrupan si sus embeddings se parecen y salieron con pocos días de diferencia. En el corte que analicé (10.069 notas) salieron 6.953 historias, y 975 las contaron dos o más medios. Con el histórico desde agosto, el radar ya va en casi 14.000.
+No tengo una respuesta sobre qué debería cubrir la prensa. Tampoco creo que la solución sea repartir las noticias según la población, eso sería absurdo. Pero después de este proyecto ya no leo un periódico igual. Ahora me pregunto qué países faltan, y sé más o menos hacia dónde está torcido el mapa que me llega.
 
-Cuarto, el resumen. No lo escribe una IA generativa: el programa elige las frases más representativas de los resúmenes que publicaron los medios. Es menos elegante, pero no inventa nada.
+Si quieres probarlo, entra a la página y busca la sección Aprende jugando. Eliges un tema que te interese y respondes diez preguntas hechas con noticias reales, y después de cada respuesta te cuenta la historia que hay detrás. O toca cualquier país del mapa y mira qué se dijo de él esta semana. A mí me sigue sorprendiendo lo poco que aparecen algunos.
 
-¿Funciona? Para medirlo, se etiquetaron a mano 200 notas al azar. Con 100 elegí el modelo y el umbral, y las otras 100 las guardé sin tocar para la prueba final. En esas 100, el tema principal del modelo coincide con la etiqueta manual en el 79% de los casos. Ocho de cada diez, más o menos. Le va peor en diplomacia y derechos humanos, donde encuentra menos de la mitad de los casos reales.
-
-Las preguntas y las cifras salen de un cuaderno de Jupyter (`analisis_radar.ipynb`) que está en el repositorio. Ninguna cifra de este texto está escrita a mano: cada una sale de una celda.
-
-## Lo que encontré
-
-Guerra y elecciones son más de la mitad de todo. "Conflictos armados" tiene el 27,6% de las notas y "democracia, elecciones y autoritarismo", el 27,5%. Lo lento casi no aparece: salud global es el tema menos cubierto, con el 2,6%. Por cada nota sobre salud hubo casi once sobre conflictos.
-
-Estados Unidos aparece en una de cada cinco notas (19,2%), en todos los periódicos, también en los que no son estadounidenses. Le siguen China (10,1%) y Rusia (9,6%). Si se suman los cinco países más nombrados (Estados Unidos, China, Rusia, Ucrania e Israel), al menos uno sale en el 39% de las noticias.
-
-La parte que más me sorprendió fue la de las regiones. Comparé qué porcentaje de las notas menciona cada región con qué porcentaje de la humanidad vive allí. En Asia del Sur y Central vive el 25,5% de la población mundial y recibió el 3,3% de las notas. Por cada nota sobre África subsahariana hubo 7,5 sobre Europa. Nigeria, con 233 millones de habitantes, salió en 28 notas en ocho semanas; Israel, con 10 millones, en 587. Y 35 países no aparecieron ni una vez.
-
-Pensé que eso se explicaría porque cada medio cubre su región, pero no. Quité a cada periódico su propia región y el resultado casi no cambió.
-
-La tercera pregunta, la de las miradas, es la que más disfruté. El 27 de noviembre, siete medios contaron que Costa Rica le negó la entrada a Francesca Albanese, la relatora de la ONU para los territorios palestinos. The Hindu puso en el titular la acusación del gobierno: "vínculos con actos terroristas". El País puso la frase de ella: "Nunca me había sentido tan humillada". Mismo hecho, mismo día, y un lector de cada periódico se queda con una historia distinta. Con el ataque con drones que mató a dos italianos en Kuwait pasó algo parecido: unos medios abrieron con "Irán niega", otros atribuyeron el ataque a Irán y uno no nombró a ningún responsable.
-
-## Lo que todavía no funciona
-
-Son ocho semanas, y una guerra nueva o una elección grande cambiaría el ranking. Solo leo español e inglés: no hay prensa en árabe, chino, francés, hindi o suajili, y eso seguramente agranda la invisibilidad de África y Asia del Sur. Cinco periódicos no son "la prensa mundial". El 16% de las notas no tiene país detectado, y contar a los líderes como su país infla a Estados Unidos. Y hay un 21% de error en los temas.
-
-Sobre la validación tengo que ser honesta: las etiquetas de las 200 notas las hizo el asistente de IA con el que programé el proyecto (Claude Code), leyendo cada titular sin ver lo que había dicho el modelo. Todavía me falta revisarlas a mano una por una. Si cambian, cambia el 79%, y lo voy a actualizar aquí.
-
-## Por qué me importa
-
-Estudio Estudios Globales y lo que leo de la prensa termina siendo mi idea del mundo. Después de hacer esto, cada vez que abro un periódico me pregunto qué países no están ahí. No tengo una respuesta sobre qué debería cubrir la prensa, y probablemente no sea "lo mismo para todos según su población". Pero ahora sé que el mapa que me llega está torcido, y sé más o menos hacia dónde.
-
-Y si lees en inglés o en español, da igual: cada titular se traduce solo al idioma que elijas, con el original al lado.
-
-Si quieres probarlo: elige un tema en "Aprende jugando" y responde diez preguntas hechas con las noticias reales del radar. Después de cada respuesta te cuenta la historia detrás. O toca un país en el mapa y mira qué se dijo de él esta semana.
-
-[Entrar a Radar Global](https://dgabyjimeneza-star.github.io/radar-global/)
+dgabyjimeneza-star.github.io/radar-global
