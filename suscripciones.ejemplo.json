@@ -1,0 +1,14 @@
+[
+  {
+    "nombre": "Migración (para Ana)",
+    "webhook_env": "WEBHOOK_ANA",
+    "temas": ["Migración y refugiados"],
+    "n": 3
+  },
+  {
+    "nombre": "Venezuela y Colombia",
+    "webhook_env": "WEBHOOK_CANAL_ANDINO",
+    "paises": ["VEN", "COL"],
+    "n": 3
+  }
+]
