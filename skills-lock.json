@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "speech": {
+      "source": "openai/skills",
+      "commit": "49f948faa9258a0c61caceaf225e179651397431",
+      "sourceType": "github",
+      "skillPath": "skills/.curated/speech/SKILL.md",
+      "computedHash": "350ecd500235f3dc76abf03605cc4aff933661d9cb323fc460d9e24f7bee27b4"
+    }
+  }
+}

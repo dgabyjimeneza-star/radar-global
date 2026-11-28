@@ -5,3 +5,4 @@ __pycache__/
 data/radar.db
 suscripciones.json
 .env
+web/data/

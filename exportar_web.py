@@ -108,7 +108,7 @@ def main() -> None:
         ids = [id_idx[i] for i in r.ids if i in id_idx]
         if not ids:
             continue
-        H.append({"t": r.titulo, "r": int(bool(r.titulo_reconstruido)),
+        H.append({"id": r.historia_id.replace("h", "", 1), "t": r.titulo, "r": int(bool(r.titulo_reconstruido)),
                   "s": corto(r.resumen) if r.n_medios >= 2 and r.resumen != r.titulo else "",
                   "a": r.fecha_inicio.strftime("%Y-%m-%d"), "b": r.fecha_fin.strftime("%Y-%m-%d"),
                   "m": [medio_idx[m] for m in r.medios if m in medio_idx],
@@ -197,8 +197,9 @@ def main() -> None:
             opciones = opciones[:3] + [resp["m"]]
         quiz.append({"tipo": "titular", "t": resp["t"], "ok": resp["m"], "op": sorted(opciones), "h": s["h"]})
     pares = [("NGA", "ISR"), ("IND", "UKR"), ("BGD", "TWN"), ("PAK", "FRA"), ("IDN", "YEM"), ("ETH", "VEN")]
+    total = notas[["id", "paises"]].explode("paises").dropna()["paises"].value_counts()  # todo el radar
     for a, b in pares:
-        quiz.append({"tipo": "pais", "a": a, "b": b, "na": int(cnt.get(a, 0)), "nb": int(cnt.get(b, 0)),
+        quiz.append({"tipo": "pais", "a": a, "b": b, "na": int(total.get(a, 0)), "nb": int(total.get(b, 0)),
                      "pa": int(pob.get(a, 0)), "pb": int(pob.get(b, 0))})
     quiz += [
         {"tipo": "cifra", "clave": "europa_por_africa", "v": round(cif["europa_por_africa"], 1), "min": 1, "max": 15, "paso": 0.5},

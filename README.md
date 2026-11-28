@@ -8,9 +8,30 @@ Proyecto del Semillero de Estudios Globales. Además de la herramienta, el repos
 |---|---|
 | Datos actuales | 10.069 notas únicas de 10 medios · 3/10/2026 – 28/11/2026 |
 | Acierto de la clasificación por tema | 79% en 100 notas de prueba etiquetadas a mano |
-| App | Streamlit (ver [Publicar la app](#publicar-la-app)) |
+| **Demo en vivo** | **https://dgabyjimeneza-star.github.io/radar-global/** (pública, sin inicio de sesión) |
+| Panel de análisis | Streamlit (ver [Publicar la app](#publicar-la-app)) |
 
 ---
+
+## La web (demo pública)
+
+La carpeta `web/` es un sitio estático (HTML, CSS y JavaScript, sin servidor) que GitHub Pages publica gratis. Cada 6 horas el recolector actualiza los datos y el sitio se vuelve a publicar solo (`.github/workflows/pages.yml`).
+
+- **Todo tiene enlace propio:** `#/historia/<id>`, `#/pais/<ISO3>`, `#/tema/<id>`, `#/briefing`, `#/juega`, `#/mi-radar`. Se pueden compartir y abren directo.
+- **Modo claro/oscuro y español/inglés.** Los titulares se muestran siempre en su idioma original.
+- **Juego sin cuentas:** puntos, niveles, racha de días, 3 misiones diarias, pasaporte de países visitados (tu mapa frente al mapa de la prensa), insignias, un quiz de 7 preguntas y "Más o menos" infinito. Todo se guarda en el navegador.
+- **Búsqueda por significado** dentro del navegador: el modelo MiniLM multilingüe se descarga la primera vez (~120 MB) y compara tu frase con los vectores de las notas.
+- **Diseño:** "atlas editorial". Gloock para titulares, Schibsted Grotesk para la interfaz, IBM Plex Mono para los datos; papel y tinta con un solo acento verde esmeralda (`#0F7B5F` / `#3DD6A3`), grilla de 8 px, radios de 0 y 4 px.
+
+**Activar la demo (una sola vez):** en GitHub, *Settings → Pages → Build and deployment → Source: GitHub Actions*. El repositorio debe ser público (GitHub Pages es gratis para repositorios públicos). Luego, en *Actions*, corre "Publicar web (GitHub Pages)".
+
+**Verla en tu computador:**
+
+```bash
+python exportar_web.py && python -m http.server 8000 --directory web
+```
+
+y abre http://localhost:8000.
 
 ## Qué hace
 
