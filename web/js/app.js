@@ -56,7 +56,7 @@ const tip = {
   ocultar() { $("#tip").hidden = true; },
 };
 function brindis(html, grande = false) {
-  const el = document.createElement("div"); el.className = "toast" + (grande ? " grande" : ""); el.innerHTML = html;
+  const el = document.createElement("div"); el.className = "toast" + (grande ? " destacado" : ""); el.innerHTML = html;
   $("#brindis").appendChild(el);
   setTimeout(() => { el.classList.add("sale"); setTimeout(() => el.remove(), 260); }, grande ? 3200 : 2200);
 }

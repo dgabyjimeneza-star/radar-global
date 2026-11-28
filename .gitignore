@@ -6,3 +6,7 @@ data/radar.db
 suscripciones.json
 .env
 web/data/
+reel/.tmp/
+reel/remotion/node_modules/
+reel/remotion/public/mezcla.wav
+reel/remotion/out/

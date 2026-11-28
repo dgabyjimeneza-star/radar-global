@@ -16,8 +16,8 @@ from radar import db
 from radar.nlp import TEMAS
 from radar.paises import REGION_DE, REGIONES, nombres_iso
 
-NARANJA, AZUL, GRIS, VERDE = "#E68525", "#2F6690", "#7A7A7A", "#3A7D44"
-PALETA = [AZUL, NARANJA, VERDE, GRIS, "#9BC1DE", "#F2B880", "#8FBF96", "#B5B5B5", "#1B3F5C", "#A85A12"]
+NARANJA, AZUL, GRIS, VERDE = "#0F7B5F", "#141614", "#7A8079", "#4A63C9"  # NARANJA = acento esmeralda (nombre heredado)
+PALETA = ["#0F7B5F", "#4A63C9", "#7A8079", "#A9C7BA", "#053528", "#8B9DF4", "#D7EBE2", "#141614", "#5EE2B3", "#2E3E8F"]
 ICONO_TEMA = {
     "Conflictos armados y seguridad": "⚔️", "Migración y refugiados": "🧳",
     "Cambio climático y medio ambiente": "🌱", "Democracia, elecciones y autoritarismo": "🗳️",
@@ -31,7 +31,7 @@ st.markdown(f"""
 <style>
   .block-container {{padding-top: 1.6rem;}}
   h1, h2, h3 {{color: {AZUL};}}
-  .tarjeta {{border-left: 5px solid {NARANJA}; background: rgba(47,102,144,0.05);
+  .tarjeta {{border-left: 5px solid {NARANJA}; background: rgba(15,123,95,0.05);
              padding: 0.8rem 1rem; border-radius: 6px; margin-bottom: 0.4rem;}}
   .tarjeta h4 {{margin: 0 0 0.3rem 0; color: {AZUL};}}
   .meta {{color: {GRIS}; font-size: 0.85rem;}}
@@ -187,7 +187,7 @@ with tabs[1]:
     conteo = conteo[conteo["iso3"] != "ATA"]
     fig = px.choropleth(conteo, locations="iso3", color="color", hover_name="pais",
                         hover_data={"notas": True, "porcentaje": ":.1f", "iso3": False, "color": False},
-                        color_continuous_scale=["#FBE3C8", "#F2B880", NARANJA, "#A85A12"],
+                        color_continuous_scale=["#D7EBE2", "#7FBFA6", "#0F7B5F", "#053528"],
                         labels={"color": "notas" if escala == "Lineal" else "log₁₀ notas"})
     fig.update_geos(showcountries=True, countrycolor="#FFFFFF", showframe=False, projection_type="natural earth",
                     showocean=True, oceancolor="#EAF1F7", landcolor="#D9D9D9", showland=True, showcoastlines=False,
@@ -282,7 +282,7 @@ with tabs[3]:
     ex = base[["medio", "temas"]].explode("temas").dropna()
     tabla = (pd.crosstab(ex["medio"], ex["temas"]).div(base["medio"].value_counts(), axis=0) * 100).round(1)
     if not tabla.empty:
-        fig = px.imshow(tabla, color_continuous_scale=["#FFFFFF", "#F2B880", NARANJA, "#A85A12"], aspect="auto",
+        fig = px.imshow(tabla, color_continuous_scale=["#F4F1EA", "#A9C7BA", "#0F7B5F", "#053528"], aspect="auto",
                         text_auto=".0f", labels={"color": "% notas"})
         fig.update_layout(height=420, xaxis_title="", yaxis_title="", margin=dict(l=0, r=0, t=10, b=0))
         fig.update_xaxes(tickangle=-30)

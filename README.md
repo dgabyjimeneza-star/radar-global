@@ -181,13 +181,52 @@ Sobre el tamaño del repositorio: cada corrida reescribe `historias.parquet` y `
 
 ## Material para el reel y el Substack
 
-- `reel/grabacion_app.mp4`: 25 s, 1280×720. Filtra "Conflictos armados", hace clic en Ucrania en el mapa y abre una historia.
-- `reel/grabacion_app_vertical.mp4`: la misma grabación en 1080×1920 con título.
-- `figuras/*_vertical.png` (1080×1920) y `figuras/*_horizontal.png` (1600×900):
-  1. el mapa de la atención;
-  2. el top de problemas globales;
-  3. la misma historia en tres medios;
-  4. el mapa del mundo.
+### Reel (60 s, vertical 1080×1920): `reel/reel_radar_global.mp4`
+
+Motion graphics hechos con código en [Remotion](https://www.remotion.dev/) (`reel/remotion/`), con la misma identidad de la web. Son 9 escenas sincronizadas con la voz:
+1. pregunta al espectador con cuenta regresiva;
+2. "7,5×";
+3. 10.069 notas y 10 periódicos;
+4. Nigeria vs. Israel;
+5. Asia del Sur (retícula de 100);
+6. dos titulares de la misma noticia;
+7. la web real en un celular;
+8. la capa de juego;
+9. cierre.
+
+| Pieza | Cómo se hizo |
+|---|---|
+| **Guion** | `reel/guion.md`, escrito con la skill *Voz Humana Anti-IA* (ritmo en zigzag, preguntas al espectador, sin muletillas de IA). Incluye una versión alternativa más opinada. |
+| **Voz** | XTTS-v2 (Coqui), voz femenina "Claribel Dervla" en español. **Licencia CPML: solo uso no comercial.** Cada frase se generó varias veces y se escogió la toma que Whisper transcribe igual al guion (`reel/voz/retomas.py`, `verificar_whisper.py`). |
+| **Música** | Original, sintetizada por código (`reel/musica.py`): electrónica sobria a 116 BPM en La menor, tic-tac de cuenta regresiva, golpes en cada cambio de escena y efectos de toque y "puntos". Sin muestras ni derechos de terceros. |
+| **Mezcla** | `reel/ensamblar.py`: recorta silencios, acelera la voz ×1,12 sin cambiar el tono, calcula subtítulos y tiempos, y baja la música cuando habla la voz (compresión lateral). Resultado: −11,5 LUFS. |
+| **Demo** | `reel/remotion/public/web_*.mp4`, grabaciones reales de la web en un celular (Playwright). |
+
+Para regenerarlo:
+
+```bash
+python reel/ensamblar.py
+```
+
+```bash
+cd reel/remotion && npm install && npx remotion render RadarGlobalReel ../reel_radar_global.mp4
+```
+
+Para cambiar la voz por una grabación propia (lo más humano): graba las 9 frases de `reel/guion.md` como `reel/voz/segmentos/s1.wav … s9.wav` y vuelve a correr los dos comandos.
+
+### Figuras: `figuras/`
+
+Cuatro figuras, cada una en vertical (`*_vertical.png`, 1080×1920) y en horizontal (`*_horizontal.png`, 1600×900):
+1. el mapa de la atención;
+2. el top de problemas globales;
+3. la misma historia en tres medios;
+4. el mapa del mundo.
+
+Usan la paleta verde y las fuentes de la web. Para regenerarlas hacen falta Gloock y Schibsted Grotesk instaladas en el sistema (las usa el exportador de Plotly):
+
+```bash
+python scripts/construir_notebook.py && jupyter nbconvert --to notebook --execute --inplace analisis_radar.ipynb
+```
 
 ## Estructura
 
@@ -195,5 +234,8 @@ Sobre el tamaño del repositorio: cada corrida reescribe `historias.parquet` y `
 recolectar.py  procesar.py  mapa_tematico.py  enviar_resumen.py  app.py
 radar/  fuentes.py  http.py  limpieza.py  recolectores.py  paises.py  nlp.py  db.py  validacion.py
 data/   notas/  emb/  emb_temas/  historias  nota_pais  nota_tema  nota_entidad  puntajes_tema  mapa_tematico*
-validacion/muestra_200.csv   analisis_radar.ipynb   hallazgos.md   figuras/   reel/   .github/workflows/
+validacion/muestra_200.csv   analisis_radar.ipynb   hallazgos.md   figuras/   .github/workflows/
+web/    index.html  css/  js/ (app, i18n, progreso)  vendor/      ← la demo pública
+reel/   guion.md  musica.py  ensamblar.py  voz/  remotion/  reel_radar_global.mp4
+scripts/construir_notebook.py   exportar_web.py
 ```
