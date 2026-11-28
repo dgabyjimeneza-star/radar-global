@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es" data-theme="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar Global</title>
+<meta name="description" content="Noticias internacionales de periódicos de distintas regiones, organizadas por problema global y país. Semillero de Estudios Globales.">
+<meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css">
+<script>
+  // tema antes de pintar, para evitar parpadeo
+  (function () {
+    try {
+      var t = localStorage.getItem("rg-tema");
+      if (t) document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="saltar" href="#hoy">Saltar al contenido</a>
+
+<header class="cabecera">
+  <div class="cabecera__in">
+    <a class="marca" href="#hoy" aria-label="Radar Global">
+      <svg class="marca__logo" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M16 16 L16 1.5 A14.5 14.5 0 0 1 29.7 11.2 Z" class="marca__haz"/>
+        <circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45"/>
+        <circle cx="22.5" cy="8.5" r="2.2" class="marca__punto"/>
+      </svg>
+      <span class="marca__txt"><i>Radar</i> Global</span>
+    </a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#hoy" data-i18n="nav.hoy"></a>
+      <a href="#mapa" data-i18n="nav.mapa"></a>
+      <a href="#invisible" data-i18n="nav.invisible"></a>
+      <a href="#miradas" data-i18n="nav.miradas"></a>
+      <a href="#juego" data-i18n="nav.juego"></a>
+      <a href="#buscar" data-i18n="nav.buscar"></a>
+    </nav>
+    <div class="ajustes">
+      <div class="seg seg--mini" role="group" aria-label="Idioma / Language">
+        <button type="button" data-lang="es">ES</button><button type="button" data-lang="en">EN</button>
+      </div>
+      <button type="button" class="btn-icono" id="btn-tema" aria-label="Cambiar tema">
+        <svg class="ic-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><g stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></g></svg>
+        <svg class="ic-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HOY -->
+  <section id="hoy" class="hoy envoltura">
+    <div class="hoy__fecha mono" id="hoy-fecha"></div>
+    <div class="hoy__grid">
+      <div class="hoy__texto">
+        <p class="kicker" data-i18n="hoy.kicker"></p>
+        <h1 class="hoy__titular" id="hoy-titular"></h1>
+        <p class="hoy__sub" id="hoy-sub"></p>
+        <dl class="cifras">
+          <div><dt class="cifra" data-contar id="c-notas">0</dt><dd data-i18n="stat.notas"></dd></div>
+          <div><dt class="cifra" data-contar id="c-medios">0</dt><dd data-i18n="stat.medios"></dd></div>
+          <div><dt class="cifra" data-contar id="c-paises">0</dt><dd data-i18n="stat.paises"></dd></div>
+        </dl>
+      </div>
+      <aside class="top" aria-labelledby="top-t">
+        <h2 class="top__t rotulo" id="top-t" data-i18n="top.titulo"></h2>
+        <ol class="top__lista" id="top-lista"></ol>
+      </aside>
+    </div>
+  </section>
+
+  <!-- FILTROS -->
+  <div class="filtros" id="filtros">
+    <div class="filtros__in envoltura">
+      <div class="seg" role="group" id="f-periodo">
+        <button type="button" data-dias="7" data-i18n="filtro.7"></button>
+        <button type="button" data-dias="30" data-i18n="filtro.30"></button>
+        <button type="button" data-dias="0" data-i18n="filtro.todo"></button>
+      </div>
+      <div class="chips" id="f-temas" role="group"></div>
+      <span class="filtros__n mono" id="f-n"></span>
+      <button type="button" class="enlace" id="f-limpiar" data-i18n="filtro.limpiar" hidden></button>
+    </div>
+  </div>
+
+  <!-- MAPA -->
+  <section id="mapa" class="seccion envoltura">
+    <header class="seccion__cab">
+      <h2 class="seccion__t" data-i18n="mapa.titulo"></h2>
+      <p class="seccion__b" data-i18n="mapa.bajada"></p>
+    </header>
+    <div class="mapa__grid">
+      <figure class="mapa__lienzo" id="mapa-lienzo">
+        <svg id="mapa-svg" role="img" aria-label="Mapa"></svg>
+        <figcaption class="mapa__leyenda" id="mapa-leyenda"></figcaption>
+      </figure>
+      <aside class="ranking">
+        <h3 class="rotulo" data-i18n="mapa.ranking"></h3>
+        <ol id="ranking"></ol>
+      </aside>
+    </div>
+  </section>
+
+  <!-- HISTORIAS -->
+  <section id="historias" class="seccion envoltura">
+    <header class="seccion__cab seccion__cab--fila">
+      <div>
+        <h2 class="seccion__t" data-i18n="feed.titulo"></h2>
+        <p class="seccion__b" data-i18n="feed.bajada"></p>
+      </div>
+      <div class="seccion__acciones">
+        <label class="interruptor"><input type="checkbox" id="feed-multi" checked><span data-i18n="feed.solo"></span></label>
+        <button type="button" class="btn btn--linea" id="btn-sorpresa" data-i18n="feed.sorpresa"></button>
+      </div>
+    </header>
+    <div class="feed" id="feed"></div>
+    <div class="centro"><button type="button" class="btn btn--linea" id="feed-mas" data-i18n="feed.mas"></button></div>
+  </section>
+
+  <!-- LO QUE NO VEMOS -->
+  <section id="invisible" class="invisible">
+    <div class="envoltura">
+      <p class="kicker" data-i18n="inv.kicker"></p>
+      <h2 class="invisible__t" data-i18n="inv.titulo"></h2>
+      <p class="seccion__b" id="inv-bajada"></p>
+      <div class="hechos" id="hechos"></div>
+      <figure class="pesas">
+        <div class="pesas__ley" id="pesas-ley"></div>
+        <div id="pesas"></div>
+        <figcaption class="nota-metodo" data-i18n="inv.metodo"></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- TERMÓMETRO -->
+  <section id="termometro" class="seccion envoltura">
+    <header class="seccion__cab">
+      <h2 class="seccion__t" data-i18n="termo.titulo"></h2>
+      <p class="seccion__b" data-i18n="termo.bajada"></p>
+    </header>
+    <div class="termo" id="termo"></div>
+  </section>
+
+  <!-- MIRADAS -->
+  <section id="miradas" class="seccion envoltura">
+    <header class="seccion__cab">
+      <p class="kicker" data-i18n="mir.kicker"></p>
+      <h2 class="seccion__t" data-i18n="mir.titulo"></h2>
+      <p class="seccion__b" data-i18n="mir.bajada"></p>
+    </header>
+    <div class="pestanas" id="mir-pestanas" role="tablist"></div>
+    <div class="miradas" id="mir-panel"></div>
+  </section>
+
+  <!-- JUEGO -->
+  <section id="juego" class="seccion seccion--juego">
+    <div class="envoltura juego__envoltura">
+      <header class="seccion__cab">
+        <p class="kicker" data-i18n="juego.kicker"></p>
+        <h2 class="seccion__t" data-i18n="juego.titulo"></h2>
+        <p class="seccion__b" data-i18n="juego.bajada"></p>
+      </header>
+      <div class="juego" id="juego-caja"></div>
+    </div>
+  </section>
+
+  <!-- BUSCAR + BRIEFING -->
+  <section id="buscar" class="seccion envoltura dos-col">
+    <div>
+      <p class="kicker" data-i18n="buscar.kicker"></p>
+      <h2 class="seccion__t" data-i18n="buscar.titulo"></h2>
+      <form class="buscador" id="buscador" role="search">
+        <input type="search" id="q" autocomplete="off">
+        <button class="btn" type="submit" data-i18n="buscar.btn"></button>
+      </form>
+      <div class="ejemplos" id="ejemplos"></div>
+      <div class="progreso" id="buscar-progreso" hidden><span></span><i></i></div>
+      <ol class="resultados" id="resultados"></ol>
+    </div>
+    <div id="briefing">
+      <p class="kicker" data-i18n="brief.kicker"></p>
+      <h2 class="seccion__t" data-i18n="brief.titulo"></h2>
+      <div class="brief__ctrl">
+        <div class="seg" role="group" id="brief-modo">
+          <button type="button" data-modo="tema" data-i18n="brief.tema"></button>
+          <button type="button" data-modo="pais" data-i18n="brief.pais"></button>
+        </div>
+        <select id="brief-foco" class="select"></select>
+      </div>
+      <article class="brief" id="brief"></article>
+      <div class="brief__acc">
+        <button type="button" class="btn btn--linea" id="brief-copiar" data-i18n="brief.copiar"></button>
+        <button type="button" class="btn btn--linea" id="brief-bajar" data-i18n="brief.descargar"></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="envoltura pie__grid">
+    <div>
+      <a class="marca marca--pie" href="#hoy"><span class="marca__txt"><i>Radar</i> Global</span></a>
+      <p class="pie__hecho" data-i18n="pie.hecho"></p>
+      <p class="mono pie__act" id="pie-act"></p>
+    </div>
+    <div><h3 class="rotulo" data-i18n="pie.metodo"></h3><p data-i18n="pie.metodo.txt"></p></div>
+    <div><h3 class="rotulo" data-i18n="pie.reglas"></h3><p data-i18n="pie.reglas.txt"></p>
+      <p><a href="https://github.com/dgabyjimeneza-star/radar-global" data-i18n="pie.repo"></a> · <a href="https://github.com/dgabyjimeneza-star/radar-global/blob/main/hallazgos.md" data-i18n="pie.hallazgos"></a></p></div>
+    <div><h3 class="rotulo" data-i18n="pie.fuentes"></h3><ul class="pie__medios" id="pie-medios"></ul></div>
+  </div>
+</footer>
+
+<!-- panel lateral (historia / país) -->
+<div class="velo" id="velo" hidden></div>
+<aside class="cajon" id="cajon" aria-modal="true" role="dialog" aria-labelledby="cajon-t" hidden>
+  <button type="button" class="btn-icono cajon__cerrar" id="cajon-cerrar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
+  </button>
+  <div class="cajon__in" id="cajon-in"></div>
+</aside>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
