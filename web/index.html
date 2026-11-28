@@ -56,27 +56,18 @@
   <section class="portada" aria-labelledby="titular">
     <div class="envoltura">
       <div class="portada__fecha mono" id="hoy-fecha"></div>
-      <div class="portada__grid">
-        <div class="portada__texto" data-enter>
-          <p class="kicker" data-i18n="hoy.kicker"></p>
+      <div class="portada__cab" data-enter>
+        <div>
+          <p class="kicker" id="hoy-kicker"></p>
           <h1 class="portada__titular" id="titular"></h1>
+        </div>
+        <div class="portada__lado">
           <p class="portada__sub" id="hoy-sub"></p>
           <div class="acciones">
             <a class="btn btn--fuerte" href="#/briefing" data-i18n="hoy.cta"></a>
             <a class="btn btn--linea" href="#/juega" data-i18n="hoy.cta2"></a>
           </div>
-          <div class="top3">
-            <p class="rotulo" data-i18n="hoy.top3"></p>
-            <ol id="top3"></ol>
-          </div>
         </div>
-        <figure class="portada__mapa" id="mapa-fig">
-          <svg id="mapa-svg" role="img" aria-label="Mapa de menciones por país"></svg>
-          <figcaption class="mapa__pie">
-            <span class="mapa__hint" data-i18n="hoy.mapa"></span>
-            <span class="mapa__leyenda" id="mapa-leyenda"></span>
-          </figcaption>
-        </figure>
       </div>
     </div>
   </section>
@@ -88,11 +79,33 @@
         <button type="button" data-dias="30" data-i18n="filtro.30"></button>
         <button type="button" data-dias="0" data-i18n="filtro.todo"></button>
       </div>
-      <div class="chips" id="f-temas" role="group"></div>
+      <select class="select select--chico" id="f-region" aria-label="Región"></select>
+      <select class="select select--chico" id="f-pais" aria-label="País"></select>
       <span class="filtros__n mono" id="f-n"></span>
       <button type="button" class="enlace" id="f-limpiar" data-i18n="filtro.limpiar" hidden></button>
+      <div class="chips" id="f-temas" role="group"></div>
     </div>
   </div>
+
+  <section class="mapa-sec envoltura" aria-label="Mapa">
+    <figure class="portada__mapa mapa-grande" id="mapa-fig">
+      <svg id="mapa-svg" role="img" aria-label="Mapa de menciones por país"></svg>
+      <div class="mapa__ficha" id="mapa-ficha" hidden></div>
+      <button type="button" class="btn btn--linea btn--chico mapa__mundo" id="mapa-mundo" data-i18n="mapa.mundo" hidden></button>
+      <figcaption class="mapa__pie">
+        <span class="mapa__hint" data-i18n="hoy.mapa"></span>
+        <span class="mapa__leyenda" id="mapa-leyenda"></span>
+      </figcaption>
+    </figure>
+    <div class="top3">
+      <div class="acciones solo-movil">
+        <a class="btn btn--fuerte" href="#/briefing" data-i18n="hoy.cta"></a>
+        <a class="btn btn--linea" href="#/juega" data-i18n="hoy.cta2"></a>
+      </div>
+      <p class="rotulo" data-i18n="hoy.top3"></p>
+      <ol id="top3"></ol>
+    </div>
+  </section>
 
   <section id="historias" class="bloque envoltura" aria-labelledby="h-hist">
     <header class="bloque__cab bloque__cab--fila">
@@ -118,7 +131,7 @@
       <figure class="pesas">
         <div class="pesas__ley" id="pesas-ley"></div>
         <div id="pesas"></div>
-        <figcaption class="nota-metodo" data-i18n="inv.metodo"></figcaption>
+        <figcaption class="nota-metodo"><b data-i18n="inv.clic"></b> <span data-i18n="inv.metodo"></span></figcaption>
       </figure>
       <h3 class="banda__sub" data-i18n="inv.miradas"></h3>
       <div class="pestanas" id="mir-pestanas" role="tablist"></div>
@@ -128,14 +141,14 @@
 
   <section id="juega" class="bloque envoltura juega" aria-labelledby="h-juego">
     <div class="juega__lado">
-      <p class="kicker" data-i18n="juego.kicker"></p>
-      <h2 class="bloque__t" id="h-juego" data-i18n="juego.titulo"></h2>
-      <p class="bloque__b" data-i18n="juego.bajada"></p>
+      <p class="kicker" data-i18n="aj.kicker"></p>
+      <h2 class="bloque__t" id="h-juego" data-i18n="aj.h2"></h2>
+      <p class="bloque__b" data-i18n="aj.bajada"></p>
       <ul class="como-se" id="como-se"></ul>
     </div>
     <div class="juego">
       <div class="seg juego__modos" role="tablist" id="juego-modos">
-        <button type="button" data-modo-juego="quiz" data-i18n="juego.modo.quiz"></button>
+        <button type="button" data-modo-juego="quiz" data-i18n="aj.modo"></button>
         <button type="button" data-modo-juego="mm" data-i18n="juego.modo.mm"></button>
       </div>
       <div class="juego__caja" id="juego-caja" aria-live="polite"></div>

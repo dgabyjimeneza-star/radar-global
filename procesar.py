@@ -226,6 +226,13 @@ def main() -> None:
     log.info("Listo. Sin tema: %.1f%% | sin país: %.1f%%",
              100 * np.mean([len(t) == 0 for t in asign]), 100 * np.mean([len(p) == 0 for p in notas["paises"]]))
 
+    # traducciones español ↔ inglés para la web (solo lo que falta)
+    try:
+        from radar import traduccion
+        traduccion.actualizar()
+    except Exception as e:  # la web sigue funcionando sin traducción
+        log.warning("No se pudo traducir: %s", e)
+
 
 if __name__ == "__main__":
     main()

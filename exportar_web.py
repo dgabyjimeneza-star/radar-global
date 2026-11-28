@@ -17,6 +17,7 @@ import pycountry
 
 from radar import analisis as A
 from radar import db
+from radar import traduccion as TR
 from radar.fuentes import FUENTES
 from radar.nlp import TEMAS
 from radar.paises import REGION_DE, REGIONES, nombres_iso
@@ -98,6 +99,14 @@ def main() -> None:
     medios = sorted(notas["medio"].unique(), key=lambda m: -int((notas["medio"] == m).sum()))
     medio_idx = {m: i for i, m in enumerate(medios)}
     fuente_de = {v["medio"]: k for k, v in FUENTES.items()}
+    dic = TR.diccionario()
+
+    def tr(texto):
+        """(idioma original 0=es/1=en, traducción al otro idioma o "")."""
+        if not isinstance(texto, str) or not texto:
+            return 0, ""
+        o = TR.idioma(texto)
+        return int(o == "en"), dic.get(TR.clave(texto, f"{o}-{'es' if o == 'en' else 'en'}"), "")
 
     # ---------------- historias
     historias = historias.sort_values(["n_medios", "n_notas"], ascending=False).reset_index(drop=True)
@@ -108,8 +117,10 @@ def main() -> None:
         ids = [id_idx[i] for i in r.ids if i in id_idx]
         if not ids:
             continue
+        s_ = corto(r.resumen) if r.n_medios >= 2 and r.resumen != r.titulo else ""
+        lt, tt = tr(r.titulo)
         H.append({"id": r.historia_id.replace("h", "", 1), "t": r.titulo, "r": int(bool(r.titulo_reconstruido)),
-                  "s": corto(r.resumen) if r.n_medios >= 2 and r.resumen != r.titulo else "",
+                  "l": lt, "tt": tt, "s": s_, "sl": tr(r.resumen)[0] if s_ else 0, "st": corto(tr(r.resumen)[1]) if s_ else "",
                   "a": r.fecha_inicio.strftime("%Y-%m-%d"), "b": r.fecha_fin.strftime("%Y-%m-%d"),
                   "m": [medio_idx[m] for m in r.medios if m in medio_idx],
                   "tm": [tema_idx[t] for t in r.temas if t in tema_idx], "p": list(r.paises)[:5], "n": ids})
@@ -118,11 +129,15 @@ def main() -> None:
     N = {"m": [medio_idx[m] for m in notas["medio"]],
          "f": notas["fecha"].dt.strftime("%Y-%m-%d").tolist(),
          "t": notas["titulo"].tolist(),
+         "l": [], "tt": [],
          "u": notas["url"].tolist(),
          "r": notas["titulo_reconstruido"].astype(int).tolist(),
          "tm": [[tema_idx[t] for t in ts if t in tema_idx] for ts in notas["temas"]],
          "p": [list(ps) for ps in notas["paises"]],
          "h": [hid_idx.get(h, -1) for h in notas["historia_id"]]}
+    for x in N["t"]:
+        a, b = tr(x)
+        N["l"].append(a); N["tt"].append(b)
     # el índice de historia debe apuntar a la lista H ya filtrada
     remap = {}
     k = 0
@@ -177,7 +192,8 @@ def main() -> None:
         filas = []
         for x in g.itertuples():
             nota = (cur or {}).get("notas", {}).get(x.medio)
-            filas.append({"m": medio_idx[x.medio], "t": x.titulo, "u": x.url, "r": int(bool(x.titulo_reconstruido)),
+            lt, tt = tr(x.titulo)
+            filas.append({"m": medio_idx[x.medio], "t": x.titulo, "u": x.url, "r": int(bool(x.titulo_reconstruido)), "l": lt, "tt": tt,
                           "nes": nota[0] if nota else "", "nen": nota[1] if nota else ""})
         multi.append({"h": remap[hid_idx[r.historia_id]], "fecha": r.fecha_inicio.strftime("%Y-%m-%d"),
                       "es": (cur or {}).get("es", ""), "en": (cur or {}).get("en", ""), "filas": filas,

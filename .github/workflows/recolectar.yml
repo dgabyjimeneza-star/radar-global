@@ -31,7 +31,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
-          key: hf-${{ hashFiles('radar/nlp.py') }}
+          key: hf-${{ hashFiles('radar/nlp.py', 'radar/traduccion.py') }}
       - name: Instalar dependencias
         run: |
           pip install -r requirements-pipeline.txt

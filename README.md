@@ -17,9 +17,11 @@ Proyecto del Semillero de Estudios Globales. Además de la herramienta, el repos
 
 La carpeta `web/` es un sitio estático (HTML, CSS y JavaScript, sin servidor) que GitHub Pages publica gratis. Cada 6 horas el recolector actualiza los datos y el sitio se vuelve a publicar solo (`.github/workflows/pages.yml`).
 
-- **Todo tiene enlace propio:** `#/historia/<id>`, `#/pais/<ISO3>`, `#/tema/<id>`, `#/briefing`, `#/juega`, `#/mi-radar`. Se pueden compartir y abren directo.
-- **Modo claro/oscuro y español/inglés.** Los titulares se muestran siempre en su idioma original.
-- **Interactiva, sin cuentas ni puntos:** mapa con tooltips y clic a cada país, filtros por periodo y tema, historias con todos los titulares, "¿Lo adivinas?" (siete preguntas y "Compara dos países" con los datos reales) y briefing descargable.
+- **Todo tiene enlace propio:** `#/historia/<id>`, `#/pais/<ISO3>`, `#/tema/<id>`, `#/briefing`, `#/juega`. Se pueden compartir y abren directo.
+- **Modo claro/oscuro y español/inglés, con titulares traducidos.** Cada titular y resumen se traduce al idioma elegido con los modelos abiertos Helsinki-NLP opus-mt (`radar/traduccion.py`, caché en `data/traducciones.parquet`); al comparar medios se ve también el original.
+- **El mapa primero:** mapa grande al abrir la página, con filtros combinables de periodo, tema, región y país. Al elegir una región la cámara se acerca; al tocar un país aparece su ficha (notas, tema principal, página y briefing). En "Lo que no vemos", cada región del gráfico se puede tocar para ver sus historias más cubiertas.
+- **Aprende jugando:** eliges un tema y respondes 10 preguntas generadas con las noticias reales (de qué país habla un titular, qué medio lo publicó, qué historia contaron más periódicos, en qué región pasa, verdadero o falso…). Después de cada respuesta se explica la historia y se enlaza. Cada ronda es distinta. También está "Compara dos países".
+- **Briefing descargable** para llegar a clase.
 - **Búsqueda por significado** dentro del navegador: el modelo MiniLM multilingüe se descarga la primera vez (~120 MB) y compara tu frase con los vectores de las notas.
 - **Diseño:** "atlas editorial". Gloock para titulares, Schibsted Grotesk para la interfaz, IBM Plex Mono para los datos; papel y tinta con un solo acento verde esmeralda (`#0F7B5F` / `#3DD6A3`), grilla de 8 px, radios de 0 y 4 px.
 
@@ -126,6 +128,12 @@ Variables de entorno opcionales: `GUARDIAN_API_KEY`, `NYT_API_KEY`, `DISCORD_WEB
 | The Hindu | India | en | RSS International | solo en vivo |
 | Africanews | Congo | en | RSS | solo en vivo |
 | France 24 Español | Francia | es | RSS + sitemap mensual | ⚠️ no recolectado (ver abajo) |
+| Euronews | Francia | es | RSS | en vivo desde el 28/11/2026 |
+| Dawn | Pakistán | en | RSS World | en vivo desde el 28/11/2026 |
+
+**Dos periódicos nuevos por semana.** `radar/fuentes.py` tiene una cola con fecha de alta (`alta=`): el recolector solo lee las fuentes cuya fecha ya pasó, así que entran solas. Próximas: Daily Maverick (Sudáfrica) y The Japan Times (7/12), Middle East Eye y El Tiempo (Colombia) (14/12), La Jornada (México) y NPR (21/12), Premium Times (Nigeria) y Clarín (28/12), MercoPress y France 24 en inglés (4/1), RFI Español (11/1). Todas tienen RSS público y su robots.txt lo permite (France 24 y RFI solo desde GitHub Actions). Para sumar otra basta con agregar una entrada con `alta=` en la fecha que toque.
+
+El histórico de los 5 medios con sitemap va desde el 1 de agosto de 2026. El análisis de `hallazgos.md` sigue usando su ventana fija (3/10 – 27/11), así que sus cifras no cambian al sumar notas.
 
 Lo que se guarda de cada nota (`data/notas/AAAA-MM.parquet`): `id, medio, pais_medio, idioma, fecha, titulo, resumen_rss, url, texto (siempre vacío), origen, titulo_reconstruido`, además de temas, países e historia.
 
@@ -181,36 +189,37 @@ Sobre el tamaño del repositorio: cada corrida reescribe `historias.parquet` y `
 
 ## Material para el reel y el Substack
 
-### Reel de lanzamiento (58 s, vertical 1080×1920): `reel/reel_radar_global.mp4`
+### Reel (58 s, vertical 1080×1920): `reel/reel_radar_global.mp4`
 
-Video tipo lanzamiento, hecho con código en [Remotion](https://www.remotion.dev/) (`reel/remotion/src/escenasLanzamiento.tsx`). Sigue esta estructura:
-1. **A quién va:** "Si estudias Estudios Globales o Ciencia Política…".
-2. **El problema:** un reloj que corre hacia las 8:00, el mensaje del profe ("¿qué pasó en Sudán?") y 40 pestañas que se amontonan sin respuesta.
-3. **Por qué importa:** un globo de puntos que gira hacia Europa y África, y la cifra "7,5×".
-4. **Revelación:** barrido de radar y aparece la marca. Es el golpe musical más fuerte.
-5. **Qué es:** el portal real en una ventana 3D (10 periódicos · 6 regiones · cada 6 horas).
-6. **Funciones 01–04:** el mapa, comparar titulares, el briefing para clase y lo que no vemos, cada una con el portal en uso y la cámara orbitando.
-7. **Llamado:** escritorio y celular, "Gratis · Sin registro", el enlace.
+Video narrado con **la voz de la autora** y hecho con código en [Remotion](https://www.remotion.dev/) (`reel/remotion/src/ReelV3.tsx`). Responde lo que pide la entrega:
+1. **Gancho:** "10 periódicos, 8 semanas, 10.000 noticias sobre el mundo. ¿Quién lee todo eso? Absolutamente nadie." Titulares reales que caen hasta tapar la pantalla, corte a papel y silencio.
+2. **Idea:** "Por eso hice Radar Global": los titulares se ordenan por tema, por país, y aparece el portal.
+3. **Datos:** globo de puntos con las sedes de los 10 medios; la cámara gira del New York Times a Al Jazeera. Solo titulares y resúmenes, robots.txt.
+4. **Métodos:** una noticia pasa por 4 estaciones (países → tema → historia → resumen) y la validación (79 de 100).
+5. **Conclusiones:** 10.069 notas → 6.953 historias, 10 temas y un mapa; guerra + elecciones = 55%; EE. UU., Rusia y China.
+6. **Llamado:** "Lo puedes probar en el link… en el Substack".
 
 | Pieza | Cómo se hizo |
 |---|---|
-| **Guion** | `reel/guion.md`: guion de lanzamiento escrito con la skill *Voz Humana Anti-IA*, que le habla al estudiante y parte de su problema. Incluye una versión alternativa más opinada y una idea de corte de 30 s. |
-| **Voz** | XTTS-v2 (Coqui), voz femenina "Claribel Dervla" en español. **Licencia CPML: solo uso no comercial.** Cada frase se generó hasta 3 veces y se escogió la toma que Whisper transcribe igual al guion (`reel/voz/generar_lanzamiento.py`). Las 10 frases finales están en `reel/voz/lanzamiento/`. |
-| **Música** | Original, sintetizada por código (`reel/musica.py`): electrónica sobria a 116 BPM en La menor, tic-tac de cuenta regresiva, golpes en cada cambio de escena y efectos de clic. Sin muestras ni derechos de terceros. |
-| **Mezcla** | `reel/ensamblar.py`: recorta silencios, pone pausas (un silencio antes de la revelación), calcula subtítulos y tiempos, y baja la música cuando habla la voz (compresión lateral). Resultado: −11,5 LUFS. |
-| **Portal** | `reel/remotion/public/esc_*.mp4` (escritorio) y `web_pais.mp4` (celular): grabaciones reales de la web con Playwright. `reel/remotion/scripts/puntos.mjs` precalcula el mapa de puntos del globo. |
+| **Voz** | Grabación propia. `reel/ensamblar_v3.py` la limpia (filtro de graves, compresión suave) y la nivela a −16 LUFS. Whisper-small da el tiempo de cada palabra (`reel/voz/propia/palabras.json`) para los subtítulos tipo karaoke y para que cada cambio visual caiga en la palabra. La grabación original no se sube al repositorio. |
+| **Música** | Original, sintetizada por código (`reel/musica.py`): bombo de tensión en el gancho, subida y silencio seco antes de "Radar Global", y un golpe ("boom", en pista propia que no baja con la voz) en cada palabra clave. Sin muestras ni derechos de terceros. |
+| **Imagen** | Sacudida de cámara, zoom y destello en cada golpe; latigazos entre secciones; titulares reales (`datosV3.json`); globo de puntos que gira hacia cada medio y cada país. Render con `--concurrency=1` (con más pestañas Chrome corrompía algunos cuadros). |
 
 Para regenerarlo:
 
 ```bash
-python reel/ensamblar.py
+python reel/ensamblar_v3.py
 ```
 
 ```bash
-cd reel/remotion && npm install && npx remotion render RadarGlobalReel ../reel_radar_global.mp4
+cd reel/remotion && npm install && npx remotion render RadarGlobalV3 ../reel_radar_global.mp4 --concurrency=1
 ```
 
-Para cambiar la voz por una grabación propia (lo más humano): graba las 10 frases de `reel/guion.md` como `reel/voz/lanzamiento/s1.wav … s10.wav` y vuelve a correr los dos comandos.
+La versión anterior (voz sintética XTTS-v2, guion de lanzamiento) sigue en `reel/guion.md`, `reel/ensamblar.py` y la composición `RadarGlobalReel`.
+
+### Texto para Substack: `substack_radar_global.md`
+
+Responde en detalle la idea, los datos, los métodos y las conclusiones, con las cifras de `hallazgos.md`, y cuenta las limitaciones. Pasado por la skill *humanizer* (`.claude/skills/humanizer`) para quitar los tics de texto generado.
 
 ### Figuras: `figuras/`
 
