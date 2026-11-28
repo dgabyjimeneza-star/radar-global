@@ -227,7 +227,7 @@ export const L10Llamado: React.FC<PropsEscena> = (p) => {
   return (
     <Escenario>
       <Ventana src="esc_buscar.mp4" desde={5.6} vel={1.6} ancho={820} x={-70} y={170} rotY={orbita} rotX={10} z={-160} escala={0.95} />
-      <Telefono src="web_pais.mp4" desde={1.6} vel={1.6} ancho={230} x={320} y={290} rotY={orbita - 14} rotX={4} z={200} />
+      <Telefono src="web_pais.mp4" desde={1.6} vel={1.2} ancho={230} x={320} y={290} rotY={orbita - 14} rotX={4} z={200} />
       <Arriba top={240}>
         <div style={{ opacity: m, scale: String(0.7 + 0.3 * m) }}><Marca tam={120} color={C.bandaTinta} acento={VERDE} giro={f * 5} /></div>
         <div style={{ display: "flex", gap: 16, marginTop: 20 }}>

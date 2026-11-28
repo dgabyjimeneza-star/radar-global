@@ -181,12 +181,9 @@ export const Latigo: React.FC<{ id: string; dir: 1 | -1; dur: number; entra?: bo
   const pIn = conEntrada ? interpolate(f, [0, 7], [1, 0], { ...clamp, easing: Easing.bezier(0.16, 1, 0.3, 1) }) : 0;
   const pOut = sale ? interpolate(f, [dur, dur + 7], [0, 1], { ...clamp, easing: Easing.bezier(0.7, 0, 0.84, 0) }) : 0;
   const x = pIn * dir * 1180 - pOut * dir * 520;
-  const blur = Math.max(pIn, pOut) * 60;
+  const m = Math.max(pIn, pOut);
   return (
-    <AbsoluteFill style={{ translate: `${x}px 0`, filter: blur > 0.5 ? `url(#${id})` : undefined }}>
-      <svg width="0" height="0" style={{ position: "absolute" }}>
-        <filter id={id} x="-20%" y="0" width="140%" height="100%"><feGaussianBlur stdDeviation={`${blur} 0`} /></filter>
-      </svg>
+    <AbsoluteFill data-latigo={id} style={{ translate: `${x}px 0`, transform: m > 0.01 ? `skewX(${-dir * m * 14}deg) scaleX(${1 + m * 0.25})` : undefined, filter: m > 0.02 ? `blur(${m * 26}px)` : undefined }}>
       {children}
     </AbsoluteFill>
   );
