@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Radar Global · Qué cuenta (y qué no) la prensa internacional</title>
+<meta name="description" content="Noticias de 10 periódicos de 6 regiones, agrupadas por hecho, tema y país. Mapa, briefing para clase y un juego sobre lo que la prensa no cubre.">
+<meta property="og:title" content="Radar Global">
+<meta property="og:description" content="Qué cuenta (y qué no) la prensa internacional. Por cada nota sobre África subsahariana hubo 7,5 sobre Europa.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1110" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css?v=f9fea45-26">
+<script>try{var t=localStorage.getItem("rg-tema");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="cab">
+  <div class="cab__in">
+    <a class="marca" href="#/" aria-label="Radar Global, inicio">
+      <svg class="marca__logo" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M16 16 L16 1.5 A14.5 14.5 0 0 1 29.7 11.2 Z" class="marca__haz"/>
+        <circle cx="16" cy="16" r="2.4" fill="currentColor"/>
+        <circle cx="22.5" cy="8.5" r="2.4" class="marca__punto"/>
+      </svg>
+      <span class="marca__txt">Radar<b>Global</b></span>
+    </a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#/historias" data-i18n="nav.historias"></a>
+      <a href="#/lo-que-no-vemos" data-i18n="nav.invisible"></a>
+      <a href="#/juega" data-i18n="nav.juega"></a>
+    </nav>
+    <button type="button" class="buscar-btn" id="abrir-buscar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21" stroke-linecap="round"/></svg>
+      <span data-i18n="nav.buscar"></span><kbd>/</kbd>
+    </button>
+    <div class="seg seg--mini" role="group" aria-label="Idioma / Language">
+      <button type="button" data-lang="es">ES</button><button type="button" data-lang="en">EN</button>
+    </div>
+    <button type="button" class="btn-icono" id="btn-tema" aria-label="Cambiar tema">
+      <svg class="ic-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path stroke-linecap="round" d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>
+      <svg class="ic-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div id="contenido">
+<!-- ============ INICIO ============ -->
+<main id="inicio">
+  <section class="portada" aria-labelledby="titular">
+    <div class="envoltura">
+      <div class="portada__fecha mono" id="hoy-fecha"></div>
+      <div class="portada__cab" data-enter>
+        <div>
+          <p class="kicker" id="hoy-kicker"></p>
+          <h1 class="portada__titular" id="titular"></h1>
+        </div>
+        <div class="portada__lado">
+          <p class="portada__sub" id="hoy-sub"></p>
+          <div class="acciones">
+            <a class="btn btn--fuerte" href="#/briefing" data-i18n="hoy.cta"></a>
+            <a class="btn btn--linea" href="#/juega" data-i18n="hoy.cta2"></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="filtros" id="filtros">
+    <div class="filtros__in envoltura">
+      <div class="seg" role="group" id="f-periodo">
+        <button type="button" data-dias="7" data-i18n="filtro.7"></button>
+        <button type="button" data-dias="30" data-i18n="filtro.30"></button>
+        <button type="button" data-dias="0" data-i18n="filtro.todo"></button>
+      </div>
+      <select class="select select--chico" id="f-region" aria-label="Región"></select>
+      <select class="select select--chico" id="f-pais" aria-label="País"></select>
+      <span class="filtros__n mono" id="f-n"></span>
+      <button type="button" class="enlace" id="f-limpiar" data-i18n="filtro.limpiar" hidden></button>
+      <div class="chips" id="f-temas" role="group"></div>
+    </div>
+  </div>
+
+  <section class="mapa-sec envoltura" aria-label="Mapa">
+    <figure class="portada__mapa mapa-grande" id="mapa-fig">
+      <svg id="mapa-svg" role="img" aria-label="Mapa de menciones por país"></svg>
+      <div class="mapa__ficha" id="mapa-ficha" hidden></div>
+      <button type="button" class="btn btn--linea btn--chico mapa__mundo" id="mapa-mundo" data-i18n="mapa.mundo" hidden></button>
+      <figcaption class="mapa__pie">
+        <span class="mapa__hint" data-i18n="hoy.mapa"></span>
+        <span class="mapa__leyenda" id="mapa-leyenda"></span>
+      </figcaption>
+    </figure>
+    <div class="top3">
+      <div class="acciones solo-movil">
+        <a class="btn btn--fuerte" href="#/briefing" data-i18n="hoy.cta"></a>
+        <a class="btn btn--linea" href="#/juega" data-i18n="hoy.cta2"></a>
+      </div>
+      <p class="rotulo" data-i18n="hoy.top3"></p>
+      <ol id="top3"></ol>
+    </div>
+  </section>
+
+  <section id="historias" class="bloque envoltura" aria-labelledby="h-hist">
+    <header class="bloque__cab bloque__cab--fila">
+      <div>
+        <h2 class="bloque__t" id="h-hist" data-i18n="feed.titulo"></h2>
+        <p class="bloque__b" data-i18n="feed.bajada"></p>
+      </div>
+      <div class="bloque__acc">
+        <label class="interruptor"><input type="checkbox" id="feed-multi" checked><span data-i18n="feed.solo"></span></label>
+        <button type="button" class="btn btn--linea btn--chico" id="btn-azar" data-i18n="feed.sorpresa"></button>
+      </div>
+    </header>
+    <div class="feed" id="feed"></div>
+    <div class="centro"><button type="button" class="btn btn--linea" id="feed-mas" data-i18n="feed.mas"></button></div>
+  </section>
+
+  <section id="lo-que-no-vemos" class="banda" aria-labelledby="h-inv">
+    <div class="envoltura">
+      <p class="kicker" data-i18n="inv.kicker"></p>
+      <h2 class="banda__t" id="h-inv" data-i18n="inv.titulo"></h2>
+      <p class="bloque__b" id="inv-bajada"></p>
+      <div class="hechos" id="hechos"></div>
+      <figure class="pesas">
+        <div class="pesas__ley" id="pesas-ley"></div>
+        <div id="pesas"></div>
+        <figcaption class="nota-metodo"><b data-i18n="inv.clic"></b> <span data-i18n="inv.metodo"></span></figcaption>
+      </figure>
+      <h3 class="banda__sub" data-i18n="inv.miradas"></h3>
+      <div class="pestanas" id="mir-pestanas" role="tablist"></div>
+      <div id="mir-panel"></div>
+    </div>
+  </section>
+
+  <section id="juega" class="bloque envoltura juega" aria-labelledby="h-juego">
+    <div class="juega__lado">
+      <p class="kicker" data-i18n="aj.kicker"></p>
+      <h2 class="bloque__t" id="h-juego" data-i18n="aj.h2"></h2>
+      <p class="bloque__b" data-i18n="aj.bajada"></p>
+      <ul class="como-se" id="como-se"></ul>
+    </div>
+    <div class="juego">
+      <div class="seg juego__modos" role="tablist" id="juego-modos">
+        <button type="button" data-modo-juego="quiz" data-i18n="aj.modo"></button>
+        <button type="button" data-modo-juego="mm" data-i18n="juego.modo.mm"></button>
+      </div>
+      <div class="juego__caja" id="juego-caja" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ PÁGINAS (historia, país, tema, briefing, mi radar) ============ -->
+<main id="pagina" hidden>
+  <div class="envoltura">
+    <a class="volver" href="#/" id="volver"><span aria-hidden="true">←</span> <span data-i18n="nav.volver"></span></a>
+    <article id="pagina-in"></article>
+  </div>
+</main>
+</div>
+
+<footer class="pie">
+  <div class="envoltura pie__grid">
+    <div>
+      <a class="marca" href="#/"><span class="marca__txt">Radar<b>Global</b></span></a>
+      <p class="pie__hecho" data-i18n="pie.hecho"></p>
+      <p class="mono pie__act" id="pie-act"></p>
+    </div>
+    <div><h3 class="rotulo" data-i18n="pie.metodo"></h3><p data-i18n="pie.metodo.txt"></p></div>
+    <div><h3 class="rotulo" data-i18n="pie.reglas"></h3><p data-i18n="pie.reglas.txt"></p>
+      <p><a href="https://github.com/dgabyjimeneza-star/radar-global" data-i18n="pie.repo"></a> · <a href="https://github.com/dgabyjimeneza-star/radar-global/blob/main/hallazgos.md" data-i18n="pie.hallazgos"></a></p></div>
+    <div><h3 class="rotulo" data-i18n="pie.fuentes"></h3><ul class="pie__medios" id="pie-medios"></ul></div>
+  </div>
+</footer>
+
+<!-- buscador -->
+<div class="buscador" id="buscador" role="dialog" aria-modal="true" aria-label="Buscar" hidden>
+  <div class="buscador__caja">
+    <form id="buscar-form" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21" stroke-linecap="round"/></svg>
+      <input type="search" id="q" autocomplete="off" aria-label="Buscar">
+      <kbd>esc</kbd>
+    </form>
+    <div class="buscador__res" id="buscar-res"></div>
+  </div>
+</div>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<div class="brindis" id="brindis" aria-live="polite"></div>
+
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script type="module" src="js/app.js?v=f9fea45-26"></script>
+</body>
+</html>
